@@ -1,0 +1,32 @@
+﻿# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# EEG datasets
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/splits/*
+!data/splits/.gitkeep
+
+# Model weights
+models/*/weights/*
+!models/*/weights/.gitkeep
+
+# Experiment outputs
+models/*/outputs/*
+!models/*/outputs/.gitkeep
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
