@@ -105,23 +105,6 @@ EEG-classification/
 | `preprocess.py` | EEG 信号预处理 |
 | `split.py` | 训练集、验证集和测试集划分 |
 
-原始数据存放于：
-
-```text
-data/raw/
-```
-
-预处理后的数据存放于：
-
-```text
-data/processed/
-```
-
-数据集划分结果存放于：
-
-```text
-data/splits/
-```
 
 ### 3.2 数据集划分
 
