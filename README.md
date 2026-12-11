@@ -1,6 +1,6 @@
 # EEG Cognitive State Classification
 
-**基于机器学习与深度学习的 EEG 脑电认知状态识别系统**
+**基于机器学习与深度学习的 EEG 运动想象分类系统**
 
 ## 1. 项目简介（Project Introduction）
 
