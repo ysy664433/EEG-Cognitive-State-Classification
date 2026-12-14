@@ -1,0 +1,16 @@
+﻿model,device,n,label_changes,max_score_delta
+band_svm,cpu,4917,0,0.0
+random_forest,cpu,4917,0,3.3306690738754696e-16
+knn,cpu,4917,0,0.0
+csp_svm,cpu,4917,0,0.0
+ts_lr,cpu,4917,0,1.3322676295501878e-14
+cnn,cpu,4917,0,0.000335693359375
+eegnet,cpu,4917,0,5.364418029785156e-07
+shallow,cpu,4917,0,1.430511474609375e-06
+lstm,cpu,4917,1,0.04960760474205017
+cnn_lstm,cpu,4917,0,0.0012398362159729004
+cnn,cuda,4917,0,0.0
+eegnet,cuda,4917,0,0.0
+shallow,cuda,4917,0,0.0
+lstm,cuda,4917,0,0.0
+cnn_lstm,cuda,4917,0,0.0

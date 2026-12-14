@@ -1,0 +1,224 @@
+{
+  "created_utc": "2026-12-12T08:21:50+00:00",
+  "plan": {
+    "parent": "70f0bef4e089064242b4ec459e052b5c0b421b877a6f6fa903b8ce6fa09e0a3f",
+    "inputs": {
+      "ts_lr": {
+        "chosen": [
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          },
+          {
+            "C": 0.01
+          }
+        ],
+        "outer_folds": 15
+      },
+      "csp_svm": {
+        "chosen": [
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 1.0,
+            "components": 8
+          },
+          {
+            "C": 1.0,
+            "components": 8
+          },
+          {
+            "C": 1.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 1.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 4
+          },
+          {
+            "C": 10.0,
+            "components": 4
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 10.0,
+            "components": 8
+          },
+          {
+            "C": 0.1,
+            "components": 4
+          }
+        ],
+        "outer_folds": 15
+      }
+    },
+    "grid": {
+      "ts_lr": [
+        {
+          "C": 0.01
+        },
+        {
+          "C": 0.1
+        },
+        {
+          "C": 1.0
+        },
+        {
+          "C": 10.0
+        },
+        {
+          "C": 0.001
+        },
+        {
+          "C": 0.0001
+        },
+        {
+          "C": 1e-05
+        }
+      ],
+      "csp_svm": [
+        {
+          "C": 0.1,
+          "components": 4
+        },
+        {
+          "C": 0.1,
+          "components": 8
+        },
+        {
+          "C": 1.0,
+          "components": 4
+        },
+        {
+          "C": 1.0,
+          "components": 8
+        },
+        {
+          "C": 10.0,
+          "components": 4
+        },
+        {
+          "C": 10.0,
+          "components": 8
+        },
+        {
+          "C": 0.1,
+          "components": 12
+        },
+        {
+          "C": 0.1,
+          "components": 16
+        },
+        {
+          "C": 1.0,
+          "components": 12
+        },
+        {
+          "C": 1.0,
+          "components": 16
+        },
+        {
+          "C": 10.0,
+          "components": 12
+        },
+        {
+          "C": 10.0,
+          "components": 16
+        },
+        {
+          "C": 100.0,
+          "components": 4
+        },
+        {
+          "C": 100.0,
+          "components": 8
+        },
+        {
+          "C": 100.0,
+          "components": 12
+        },
+        {
+          "C": 100.0,
+          "components": 16
+        }
+      ]
+    },
+    "seed": 113,
+    "source": "0a65ab7af680fdcb6950d6fed480bf971bb05bf5fb536f2599e7f3b8813b53f3",
+    "subject_splits": "all 15 main folds, original 3 inner splits",
+    "motivation": "Original ts_lr C=.01 in 15/15 folds. Original CSP 8 components in 12/15 folds.",
+    "rule": "Pooled inner subject BA; ties retain earliest grid entry, old candidates first.",
+    "refit": "Reuse identical base configurations only. Otherwise fit full pool with seed 113.",
+    "scope": "Post-hoc sensitivity after viewing classical results. Does not change the main study.",
+    "revision_of": "2c90e9615259c3ce345ada67b8b4fbfb6e6a11e6374c93c8931a12ca5a107b9a",
+    "repair": "Remove a duplicate refit argument. First attempt stopped before any outer refit."
+  },
+  "sha256": "d22f720f41c97861bc9007529c27968f38edee6e00e303cd1fdb33d79b75fca7"
+}

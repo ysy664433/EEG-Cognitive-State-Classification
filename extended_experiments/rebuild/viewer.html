@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>左右手运动想象 · 跨被试脑电分类</title>
+<style>
+:root{--ink:#183544;--muted:#496375;--teal:#056e60;--blue:#305b91;--soft:#edf6f3;--line:#d5e2e6;--paper:#fff;--warn:#98421e}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f8;color:var(--ink);font:16px/1.65 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{max-width:1260px;margin:auto;padding:0 clamp(14px,3.1vw,42px)}
+header{color:#fff;background:#123442;padding:30px 0 26px;border-top:5px solid #56bba8}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(25px,3.2vw,39px);line-height:1.33;letter-spacing:.02em}
+h2{font-size:23px;line-height:1.45}h3{font-size:18px;margin-top:19px}
+header small{display:block;letter-spacing:.15em;color:#abdfd7;font-size:13px;margin:0 0 8px}
+header p{color:#d1e4e9;font-size:14px;margin:0}
+.numbers{display:flex;gap:23px;align-items:center}
+.numbers b{display:block;font-size:29px;letter-spacing:.01em;line-height:1.25}
+.numbers span{color:#bcdadf;font-size:13px}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+nav .wrap{display:flex;gap:clamp(16px,3vw,44px);overflow:auto;scrollbar-width:thin}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+nav a{display:block;flex:none;line-height:48px;font-size:15px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;font-weight:600}
+nav a[aria-current],nav a:hover{border-color:var(--teal);color:var(--teal)}
+main{padding-top:22px;padding-bottom:35px}
+article,.block{padding:clamp(14px,2.2vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+article>:last-child,.block>:last-child{margin-bottom:0}
+.tip{background:var(--soft);padding:13px 17px;border-left:4px solid var(--teal);margin:10px 0 16px;line-height:1.75}
+p.hint,.links,footer,figcaption{font-size:14px;color:var(--muted)}
+.links{display:flex;gap:9px 20px;flex-wrap:wrap;margin-top:15px}
+.table{overflow:auto;margin:10px 0 14px;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;white-space:nowrap;line-height:1.45}
+td,th{text-align:right;padding:10px 12px;border-bottom:1px solid #e4ebed}
+th{background:#ecf3f4;font-weight:600;color:#375461}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;z-index:1;background:#fff}
+th:first-child{background:#ecf3f4}
+tbody tr:hover td{background:#f0f6f6}
+td strong{color:var(--teal)}
+td a{font-weight:600}
+figcaption{margin:5px 0 10px}
+figure{margin:12px 0}figure img{width:100%;height:auto;display:block}
+button,select,input{font:inherit;color:var(--ink);font-size:14px;border-radius:6px;background:white;border:1px solid #a8bec4;min-height:38px;padding:6px 11px}
+button,select,input[type=checkbox]{cursor:pointer}
+button:hover,select:hover,button.active{background:#e4f3ef;border-color:var(--teal);color:var(--teal)}
+button.active{font-weight:bold}
+button:disabled{cursor:default;opacity:.5}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d58829;outline-offset:3px}
+.row{display:flex;align-items:center;gap:9px 13px;flex-wrap:wrap;margin:4px 0 14px}
+.row label{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 23px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:14px 0}
+.summary div{padding:13px;background:#f7fafa;font-size:13px;color:var(--muted)}
+.summary b{font-size:21px;display:block;color:var(--ink);line-height:1.55}
+.chip{font-size:12px;font-weight:normal;display:inline-block;padding:2px 8px;background:#eaf1f9;color:var(--blue);border-radius:4px;vertical-align:middle}
+.chip.n{color:var(--teal);background:var(--soft)}
+.pill{border-left:3px solid var(--line);padding:0 12px;margin:8px 0}
+.pill b{display:block}
+.ok{color:var(--teal)}.err{color:var(--warn);font-weight:600}
+.selected td{background:#f0f8f6}
+small{color:var(--muted)}
+label input[type=checkbox]{width:16px;accent-color:var(--teal)}
+footer{padding:8px 3px}
+#count{margin-left:auto;font-size:14px;color:var(--muted)}
+details{margin:14px 0}
+summary{font-weight:bold;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:740px){
+  .numbers b{font-size:22px}header{padding:18px 0}.numbers{gap:28px}
+  .split{grid-template-columns:1fr;gap:6px}nav a{font-size:14px;line-height:43px}
+  h2{font-size:20px}td,th{padding:9px 8px}body{font-size:15px}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}.summary div{padding:10px}
+  #count{margin-left:0}input[type=search]{max-width:170px}
+}
+@media print{header{color:var(--ink);background:white}nav,.row,footer{display:none}main{padding:0}.table{overflow:visible}table{font-size:9pt;white-space:normal}td,th{padding:3px}figure,table,.summary{break-inside:avoid}article{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div><small>EEGMMIDB　/　离线实验 02</small><h1>左右手运动想象的脑电分类</h1><p>按被试划分　·　外层五折重复三次　·　内层三折选参</p></div>
+<div class="numbers"><div><b>109</b><span>名被试</span></div><div><b>4,917</b><span>个有效试次</span></div><div><b>10</b><span>种模型</span></div></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#overview">总体表现</a><a href="#model">模型详情</a><a href="#trial">逐试次对照</a>
+<a href="#effects">消融与对照</a><a href="#signals">信号与特征</a><a href="#cost">推理成本</a><a href="#verify">复现与核查</a>
+</div></nav>
+<main id="main">
+<noscript>本地查看交互结果需要启用 JavaScript。也可以阅读同目录的 READOUT.md 和 CSV 文件。</noscript>
+<section id="page-overview"></section>
+<section id="page-model" hidden></section>
+<section id="page-trial" hidden>
+<article>
+<h2>同一试次，十个模型分别怎么判</h2>
+<p class="hint">固定第一次划分和种子 113。试次来自没有参与对应模型训练的被试。这里读取已保存的折外预测，切换样本不会触发训练或联网。</p>
+<div class="row">
+<label>查找 <input type="search" id="search" placeholder="S001 或完整试次编号" maxlength="20"></label>
+<label>轮次 <select id="run"><option value="">全部</option><option>R04</option><option>R08</option><option>R12</option></select></label>
+<label>关注模型 <select id="watch"></select></label>
+<label><input type="checkbox" id="errors">只看该模型判错的试次</label>
+</div>
+<div class="row"><button id="prev">上一条</button><button id="next">下一条</button><button id="reset">清除筛选</button><span id="count" aria-live="polite"></span></div>
+<div id="record"></div>
+<p class="hint">左手为 0，右手为 1。SVM 与切空间 LR 输出有符号判别分数，其他模型显示右手类别权重。各模型的数值尺度不同，不能当作已校准的置信度横向比较。</p>
+</article></section>
+<section id="page-effects" hidden></section><section id="page-signals" hidden></section>
+<section id="page-cost" hidden></section><section id="page-verify" hidden></section>
+<footer>本地回顾性分析 · 所有图表和交互数据均随本目录保存 · <a href="READOUT.md">中文结论</a> · <a href="results.json">汇总数据</a> · <a href="design.json">设计登记</a></footer>
+</main>
+<script id="evidence" type="application/json">/*EVIDENCE*/</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('evidence').textContent);
+const {study,models,conditions,trials,audit,replay,benchmark}=data;
+const names=study.ranked_by_mean;
+// Leave route names out of the element IDs to prevent a second scroll on fragment navigation.
+const $=id=>document.getElementById(id)||document.getElementById('page-'+id);
+const pc=(n,d=2)=>(100*n).toFixed(d)+'%';
+const delta=n=>(n>0?'+':'')+(100*n).toFixed(2);
+const ci=r=>pc(r.low)+' – '+pc(r.high);
+const signedCI=r=>'['+delta(r.low)+', '+delta(r.high)+']';
+const num=n=>n.toLocaleString('en-US');
+const method=n=>models[n].name;
+const link=n=>'<a href="#model/'+n+'">'+method(n)+'</a>';
+const count=r=>r.positive+' / '+r.tie+' / '+r.negative;
+const category=n=>models[n].neural?'<span class="chip n">神经网络</span>':'<span class="chip">传统模型</span>';
+const table=(columns,values)=>'<div class="table"><table><thead><tr>'+columns.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+values.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const image=(src,alt)=>`<figure><a href="${src}" target="_blank" rel="noopener" title="查看原图"><img loading="lazy" src="${src}" alt="${alt}"></a></figure>`;
+const files=items=>'<div class="links">'+items.map(([url,label])=>`<a href="${url}">${label}</a>`).join('')+'</div>';
+const summary=rows=>'<div class="summary">'+rows.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+'</div>';
+const options=names.map(n=>`<option value="${n}">${method(n)}</option>`).join('');
+const label=n=>n?'右手':'左手';
+let current=names[0], matching=trials, position=0, group='E3';
+
+function overview(){
+  const first=names[0], second=names[1], a=study.models[first],b=study.models[second];
+  const readout=study.contrasts.find(r=>r.group==='readout'&&r.model==='cnn_lstm');
+  const time=study.contrasts.find(r=>r.model==='cnn_lstm'&&r.condition==='t1_4'&&r.reference==='base');
+  const gap=study.comparisons.find(r=>r.first==='shallow'&&r.second==='cnn_lstm');
+  $('overview').innerHTML=`
+  <article><h2>换一组被试，十个模型表现如何</h2>
+  <div class="tip">在三次重复的跨被试验证中，<b>${method(first)}</b> 的平均平衡准确率最高，为 <b>${pc(a.mean)}</b>。它与 ${method(second)} 的均值相差 ${(100*(a.mean-b.mean)).toFixed(2)} 个百分点。不同人的表现差异见下图，平均排名不能保证每个人都适用。</div>
+  <p>Shallow 减去 CNN-LSTM 的配对差为 ${delta(gap.mean)} 个百分点，95% 描述区间为 ${signedCI(gap)}。两者均值得保留。以下两项对照对理解结果更有帮助。</p>
+  <div class="split"><div class="pill"><b><a href="#effects/readout">时间均值读出</a>　${delta(readout.mean)} 个百分点</b>CNN-LSTM 固定 50 轮训练，比较全序列均值与末时刻读出。</div>
+  <div class="pill"><b><a href="#effects/E4">3 秒时窗后移 1 秒</a>　${delta(time.mean)} 个百分点</b>CNN-LSTM 对提示后首秒十分敏感，可能同时利用了视觉提示等信息。</div></div>
+  <h3>十种模型的成绩</h3>
+  <p>平衡准确率（BA）是左手和右手召回率的平均值。先对每个人的各个初始化和划分求平均，再让 109 人等权参与总体计算。点击模型名可查看训练和判错情况。</p>
+  ${table(['模型','平均 BA','95% 描述区间','第 1 次','第 2 次','第 3 次','准确率','宏精确率','宏 F1','AUC','AP'],names.map(n=>{
+    const m=study.models[n];return [link(n),'<strong>'+pc(m.mean)+'</strong>',ci(m),...m.repeat_means.map(x=>pc(x)),pc(m.acc),pc(m.precision),pc(m.f1),m.auc.toFixed(3),m.ap.toFixed(3)];
+  }))}
+  <p class="hint">宏召回率等于 BA。AUC、平均精确率（AP）以右手为正类，在每个折外模型内部按试次计算，再按外评人数加权。神经网络和随机森林每折使用 3 个初始化，其他模型使用 1 个。</p>
+  ${files([['model_comparison.csv','十个模型总表'],['repeats.csv','各划分和种子'],['subject_scores.csv','每人各项指标'],['outer_metrics.csv','逐折外评明细']])}
+  ${image('overview.png','十个模型的平均平衡准确率和个体分布')}
+  <details><summary>查看准确率、宏精确率、宏召回率和宏 F1</summary>${image('metrics.png','四项分类指标对比')}</details></article>
+  <article><h2>五组事先确定的配对比较</h2>
+  <p>比较同一批人上两种方法的效果。每名被试只贡献一个差值，按被试重采样 20,000 次。区间跨过零时，应谨慎判断差异方向。</p>
+  ${table(['前者减后者','平均差 / 百分点','95% 区间 / 百分点','前者赢 / 平 / 输'],study.comparisons.map(r=>[method(r.first)+' − '+method(r.second),delta(r.mean),signedCI(r),count(r)]))}
+  ${image('paired.png','预先指定的五组模型对比')}
+  <p class="hint">这些区间描述既有训练结果下的被试差异。各折训练人群重叠，区间未覆盖重新抽取训练集和从头拟合带来的不确定性，也没有做多重显著性检验。</p></article>
+  <article><h2>采样率和轮次会影响汇总吗</h2>
+  <p>下表是事后检查。全部模型和训练人群保持不变。将评价范围从 109 人改为原生 160 Hz 的 106 人，查看三名需要重采样的被试对均值的影响。</p>
+  ${table(['模型','全部 109 人','原生 160 Hz','差 / 百分点','R04','R08','R12','R12 减 R04 / 百分点'],names.map(n=>{
+    const r=data.sensitivity.rows.find(v=>v.model===n);
+    return [link(n),pc(r.all_ba),pc(r.native_160_ba),delta(r.native_minus_all_pp/100),pc(r.R04),pc(r.R08),pc(r.R12),delta(r.last_minus_first_pp/100)];
+  }))}
+  <p class="hint">三个轮次分别使用全部 109 人，每轮内部单独对左右手等权。每轮样本数较少，不能把轮次差推断为疲劳，也不能把人群变化推断为采样率的因果影响。</p>
+  ${files([['sensitivity.csv','分组结果与轮次差区间'],['subject_runs.csv','每人各轮次明细']])}</article>
+  <article><h2>扩大候选范围会改变结果吗</h2>
+  <p>这项补充分析在看到传统模型结果后提出。原来切空间 LR 的 15 折全选中最小的 C，CSP-SVM 有 12 折选中 8 个分量。保留相同人群与嵌套选择规则，单独扩大搜索范围。</p>
+  ${table(['模型','原搜索 BA','扩大范围 BA','平均差 / 百分点','95% 区间 / 百分点','改选参数的折数'],Object.entries(data.grid).map(([n,r])=>[link(n),pc(r.original.mean),pc(r.expanded.mean),delta(r.paired.mean),signedCI(r.paired),r.new_refits+' / 15']))}
+  <p class="hint">切空间 LR 增加 C 为 0.001、0.0001、0.00001 的候选。CSP-SVM 增加 12、16 个分量与 C 为 100 的候选。表内差值为扩大范围后减原结果。主表保留原设计。</p>
+  ${files([['grid_design_r2.json','补充分析设计与修订'],['grid_check.json','参数选择与配对比较'],['grid_people.csv','逐人对照']])}</article>
+  <article><h2>如何使用这份报告</h2>
+  <div class="split"><div class="pill"><b>查看泛化与失败案例</b>用<a href="#model">模型详情</a>检查训练曲线和两类召回率，在<a href="#trial">逐试次对照</a>里筛选判错的试次。</div>
+  <div class="pill"><b>核对结论适用范围</b>用<a href="#effects">消融与对照</a>检查时窗和通道影响，用<a href="#verify">复现与核查</a>区分原方案和新划分。</div></div>
+  <p class="hint">全部数据在项目早期用过。本页面报告回顾性跨被试验证。连续双向滤波会利用窗口外的信息，结果不能直接代表实时系统性能。</p></article>`;
+}
+
+function model(n){
+  const item=models[n], m=study.models[n], p=m.selection, path='models/'+n+'/';
+  const gap=study.learning[n];
+  const timing=benchmark.timings.find(r=>r.model===n&&r.device==='cpu'&&r.batch===1);
+  $('model').innerHTML=`<article>
+  <div class="row"><label>选择模型 <select id="modelName">${options}</select></label>${category(n)}
+  <a href="#trial/${n}">看这个模型的判错试次</a></div>
+  <h2>${method(n)}</h2><p>${item.text}</p>
+  ${summary([['被试平均 BA',pc(m.mean)],['个人 BA 中位数',pc(m.median)],['左手召回率',pc(m.left)],['右手召回率',pc(m.right)],['BA 不超过 50%',m.at_or_below_chance+' 人']])}
+  <p>个人 BA 的第 10 至 90 百分位为 ${pc(m.p10)} 至 ${pc(m.p90)}。三次划分的均值极差为 ${(100*m.repeat_range).toFixed(2)} 个百分点。${m.n_seeds>1?'同一划分下三个种子的均值极差平均为 '+(100*m.mean_seed_range).toFixed(2)+' 个百分点。':'本模型每折只训练一个种子。'}</p>
+  ${image(path+'architecture.png',method(n)+' 模型结构')}
+  <p class="hint">第一折配置为 ${item.params}${item.epoch?'，重训 '+item.epoch+' 轮，含 '+num(timing.parameters)+' 个可训练参数':''}。输入和图中尺寸对应 64 通道、3 秒的主实验。</p>
+  </article>
+  <article><h2>${item.neural?'训练过程与轮次选择':'内层超参数比较'}</h2>
+  ${image(path+'learning.png',method(n)+' 内层验证')}
+  <p>${item.neural?'每个候选在三个内层训练集上各训练 100 轮。选择对三个验证人群共同适用的一轮，随后在整个外层训练池重新初始化。15 个外层折选中轮次的中位数为 '+p.median_epoch+'，其中 '+p.at_cap+' 折选到了第 100 轮。':'每个候选仅比较内层验证分数。15 折使用的人群有重叠，点的离散程度用于观察敏感性。'}</p>
+  ${gap?`<p class="tip">在选中的轮次，训练与验证试次准确率之差的中位数为 ${delta(gap.gap)} 个百分点。到第 100 轮，中位数为 ${delta(gap.last_gap)} 个百分点。</p>
+  <p class="hint">对每个外层折入选的候选，先平均三个内层折的差值，再取 15 个外层折的中位数。训练准确率在更新中记录，有 Dropout。验证准确率在该轮结束后记录。差距用于诊断，不能单独证明过拟合。<a href="training_curves.csv">查看各折明细</a></p>`:''}
+  ${table(['候选配置','15 折中被选次数'],item.chosen.map(([s,q])=>[s,q+' / 15']))}
+  ${files([['selections.csv','全部候选明细'],['refits.csv','所有重训记录']])}</article>
+  <article><h2>折外分类结果</h2>
+  ${image(path+'diagnostics.png',method(n)+' 混淆矩阵、ROC 曲线与精确率召回率曲线')}
+  <p class="hint">混淆矩阵在第 1 次划分、种子 113 下按试次汇总，曲线各折单独计算。页面顶部的模型指标覆盖全部划分和种子，按人等权。两处数值可以不同。</p>
+  ${n==='cnn'?image('cnn_response.png','同一对样本的两层卷积响应'):''}
+  ${['band_svm','random_forest'].includes(n)?image('importance.png','频带特征分析'):''}
+  </article>`;
+  $('modelName').value=n;
+  $('modelName').onchange=e=>{location.hash='model/'+e.target.value};
+}
+
+function record(){
+  $('count').textContent=matching.length?(position+1)+' / '+num(matching.length)+' 条':'0 条';
+  $('prev').disabled=$('next').disabled=matching.length<2;
+  if(!matching.length){
+    $('record').innerHTML='<p class="tip">当前筛选没有符合条件的试次。可以清除筛选，或只输入被试编号，例如 S001。</p>';
+    return;
+  }
+  const [id,truth,fold,bits,scores]=matching[position];
+  const answers=names.map((n,i)=>(bits>>i)&1);
+  const correct=answers.filter(x=>x===truth).length;
+  const selected=$('watch').value;
+  $('record').innerHTML=`<div class="tip"><b>${id}</b>　外层第 ${fold} 折　真实为 <b>${label(truth)}</b>　共 ${correct} 个模型判对</div>
+  ${table(['模型','判断','结果','右手分数','数值类型'],names.map((n,i)=>{
+    const ok=answers[i]===truth;
+    return [link(n)+(n===selected?'　<span class="chip n">关注</span>':''),label(answers[i]),ok?'<span class="ok">正确</span>':'<span class="err">错误</span>',scores[i].toFixed(6),models[n].signed?'判别分数':'类别权重'];
+  }))}`;
+}
+function filter(){
+  const q=$('search').value.trim().toUpperCase(), run=$('run').value;
+  const i=names.indexOf($('watch').value), errors=$('errors').checked;
+  matching=trials.filter(([id,y,f,bits])=>id.includes(q)&&id.includes(run)&&(!errors||((bits>>i)&1)!==y));
+  position=0;record();
+}
+function reset(){
+  $('search').value='';$('run').value='';$('errors').checked=false;filter();
+}
+$('watch').innerHTML=options;
+['run','watch','errors'].forEach(id=>$(id).onchange=filter);
+$('search').oninput=filter;
+$('next').onclick=()=>{if(matching.length){position=(position+1)%matching.length;record()}};
+$('prev').onclick=()=>{if(matching.length){position=(position+matching.length-1)%matching.length;record()}};
+$('reset').onclick=reset;
+
+const groups={
+ E2:['E2 · 频带','从频带 SVM 中删去一段功率特征，再用完整特征时选中的 C 重训。差值为删除后减完整输入。'],
+ E3:['E3 · 通道','先比较不同通道组与全通道，再直接比较同样数量的后部和运动区通道。中央三通道时 CSP 使用两个分量。不同位置的信号还可能有共同来源。'],
+ E4:['E4 · 时间窗','先在连续信号上完成 4–40 Hz 双向滤波，再切出不同时间窗。可比较相同时长下移动起点的效果。改变长度还会改变部分网络的分类头。'],
+ E5:['E5 · 人数','固定参数，神经网络训练 50 轮。在同一训练池内依次抽取 10、20、40、60 人，每个规模包含上一个规模。两次抽样分别搭配两次网络初始化。训练人数改变也会改变优化步数。'],
+ E6:['E6 · 扰动','不再训练。对同一折外输入分别加入指定信噪比的白噪声，或将随机通道置零。每种情况做三次配对扰动，只反映模拟条件。'],
+ control:['提示与标签','先在原生采样率下切出 1 秒片段，再独立重采样和滤波。这样提示前的输入不含提示后的信号。打乱标签时只改训练标签，保留每个被试每轮的类别数。打乱组使用固定预算，与 E5 满池配对。'],
+ readout:['读出方式','同一个模型分别使用最后一个时间步和所有时间步的均值。训练数据、学习率、初始种子与 50 轮训练预算相同。CNN-LSTM 的均值组复用设置一致的 E5 满池结果。']
+};
+function effects(){
+  const sub=study.contrasts.filter(r=>r.group===group);
+  const desc=c=>group==='readout'&&c==='size_full'?'时间均值读出':conditions[c];
+  const match=new Set(sub.flatMap(r=>[r.model+'/'+r.condition,r.model+'/'+r.reference]));
+  const conditionsUsed=study.conditions.filter(r=>match.has(r.model+'/'+r.condition));
+  $('effects').innerHTML=`<article><h2>改变一个条件，效果相差多少</h2>
+  <p>补充实验固定第 1 次五折划分，仍覆盖 109 人。每项与对应参照配对，参照训练设置可能与三次划分总表不同。</p>
+  <div class="row">${Object.entries(groups).map(([key,[txt]])=>`<button data-group="${key}" class="${key===group?'active':''}" aria-pressed="${key===group}">${txt}</button>`).join('')}</div>
+  <div class="tip">${groups[group][1]}</div>
+  ${table(['模型','条件','参照','条件 BA','参照 BA','差 / 百分点','95% 区间 / 百分点','赢 / 平 / 输'],sub.map(r=>[method(r.model),desc(r.condition),desc(r.reference),pc(r.condition_ba),pc(r.reference_ba),delta(r.mean),signedCI(r),count(r)]))}
+  <p class="hint">差值为条件减参照。正数表示该条件下的平均 BA 更高。右列按 109 名被试分别比较。区间为配对重采样的描述性区间。</p>
+  <details${group==='control'?' open':''}><summary>查看各条件的平均 BA 和区间</summary>
+  ${table(['模型','条件','平均 BA','95% 描述区间','每人重复评价次数'],conditionsUsed.map(r=>[method(r.model),desc(r.condition),pc(r.mean),ci(r),r.observations_per_person]))}</details>
+  ${files([['paired_conditions.csv','全部配对差异'],['conditions.csv','各条件均值及区间'],['size_draws.csv','抽样与初始化明细']])}</article>
+  <article>${image('effects.png','通道、时窗与扰动的配对差值')}${image('controls.png','训练人数及提示时间的影响')}</article>`;
+  document.querySelectorAll('[data-group]').forEach(btn=>btn.onclick=()=>{location.hash='effects/'+btn.dataset.group});
+}
+
+function signals(){
+  $('signals').innerHTML=`<article><h2>从原始脑电到分类输入</h2>
+  <p>固定展示 S001 在第 4 轮首次出现的左手与右手试次。原始采样点从 EDF 提取，滤波信号和对数频带功率均已与训练缓存逐项核对。</p>
+  <div class="row">${data.examples.map(r=>`<a href="#trial/example/${r.trial}">查看${label(r.label)}样本 ${r.trial} 的十个判断</a>`).join('')}</div>
+  ${image('signals.png','滤波前后的三通道脑电片段')}${image('spectra.png','示例试次的功率谱、频带和时频图')}</article>
+  <article><h2>输入特征与中间响应</h2>
+  <p>以下为探索性分析。频带置换只改评价输入，<a href="#effects/E2">E2 频带消融</a>则删除该频带再重新训练。这两种问题的答案可以不同。</p>
+  ${image('importance.png','随机森林特征重要性与 SVM、随机森林的配对置换结果')}
+  ${files([['forest_features.csv','随机森林特征重要性'],['permutations.csv','五次置换的逐折结果']])}
+  ${image('cnn_response.png','CNN 两层平均池化后的响应')}
+  <p class="hint">示例选择依据为被试和试次顺序。热图不能用作脑区定位或生理因果证据。</p></article>`;
+}
+
+function cost(){
+  const bench=(n,d,s)=>benchmark.timings.find(r=>r.model===n&&r.device===d&&r.batch===s);
+  const show=r=>r?r.median_ms.toFixed(2)+' ms':'—';
+  const numeric=data.numerics;
+  const changes=numeric.folds.flatMap(f=>f.examples.filter(e=>e.flipped.length).map(e=>({...e,model:f.model})));
+  const modes=Object.keys(numeric.modes);
+  const modeName={cpu:'CPU',cuda:'原 GPU 设置',cuda_no_tf32:'GPU 关闭 cuDNN TF32'};
+  $('cost').innerHTML=`<article><h2>本机上处理一个片段需要多久</h2>
+  <p>用第一次划分第一折、种子 113 的权重，输入内存中已滤波的 64 × 480 浮点信号。每组预热 6 次，计时 35 次。表中为整批耗时的中位数。</p>
+  ${table(['模型','CPU 单条','CPU 64 条','GPU 单条','GPU 64 条','可训练参数','文件大小 / MiB','重训中位秒数'],names.map(n=>{
+    const t=bench(n,'cpu',1);
+    return [link(n),show(t),show(bench(n,'cpu',64)),show(bench(n,'cuda',1)),show(bench(n,'cuda',64)),t.parameters?num(t.parameters):'—',(t.checkpoint_bytes/1048576).toFixed(3),study.models[n].train_seconds_median.toFixed(2)];
+  }))}
+  <p class="hint">CPU 数值库线程上限为 ${benchmark.threads}。GPU 为 ${benchmark.gpu||'本机未测'}。计时含必要的特征提取、标准化、设备传输、分类和同步，不含文件读取、滤波、模型加载与信号采集。传统模型没有统一的参数计数，文件大小不含训练日志。</p>
+  <div class="tip">重训用时取主实验各外层折和种子的中位数，不含内层搜索。部分训练并行运行，这一列只能估计本次训练成本。推理在训练结束后统一测量。</div>
+  ${files([['latency.csv','延迟分位数与吞吐率'],['benchmark.json','每次计时原始记录']])}</article>
+  <article><h2>重载后能否复现分类结果</h2>
+  <p>每个模型在第一次划分的五个折上加载权重，固定种子 113，从 4,917 个真实脑电片段重新计算预测。不同硬件的浮点运算可能导致临界分数偏移。</p>
+  ${table(['模型','设备','核对试次','分类改变','最大绝对分数差'],benchmark.reload_summary.map(r=>[method(r.model),r.device.toUpperCase(),num(r.n),r.label_changes,r.max_score_delta.toExponential(3)]))}
+  ${changes.length?`<h3>跨过 0.5 阈值的试次</h3>
+  <p>对出现分类差异的神经网络，按原批次顺序复算五折。每种设置计算 ${numeric.identical_passes} 遍，设置内的结果完全一致。下表为右手分数，达到 0.5 时判为右手。点击编号可查看原来十个模型的判断。</p>
+  ${table(['模型','试次','真实','原记录',...modes.map(m=>modeName[m])],changes.map(r=>[method(r.model),'<a href="#trial/example/'+r.trial+'">'+r.trial+'</a>',label(r.truth),r.reference.toFixed(8),...modes.map(m=>r.scores[m].toFixed(8))]))}
+  <p class="hint">最大分数偏差和发生翻转的试次可能不同。主表和逐试次页始终使用原始折外预测。本项复核未改动训练权重或决策阈值。</p>`:''}
+  ${files([['reload.csv','重新加载核对明细'],['numerics.json','临界试次和各折最大偏差']])}</article>`;
+}
+
+function verify(){
+  const old=replay.overall;
+  $('verify').innerHTML=`<article>
+  <h2>按原方案从 EDF 重新运行</h2>
+  <p>保留原方案的所有模型设置。初轮、五折开发、消融、92 人重训和 17 人历史复测均从原始文件重新运行。复测之前这些人的成绩已经公开于本地旧版报告，不能再作为新盲测。</p>
+  ${summary([['重新计算的预测文件',num(replay.recomputed_files)],['配对核查的预测行',num(replay.trials_checked)],['类别变化行',num(replay.label_changes)],['最大绝对分数差',replay.max_abs_score_delta.toExponential(2)]])}
+  ${table(['模型','原开发 BA','重做开发 BA','原 17 人 BA','复测 17 人 BA'],names.map(n=>[method(n),pc(old.v1_E1[n]),pc(old.replay_E1[n]),pc(old.v1_FINAL[n]),pc(old.replay_FINAL[n])]))}
+  <p class="hint">开发结果是原方案 92 人五折汇总。历史主模型为 Shallow。新验证覆盖全部 109 人，选参方式和训练人数也有变化，不能把两套分数直接相减后解释为模型提升。</p>
+  ${table(['原方案阶段','文件数','核对行','分类改变','分数改变','最大绝对分数差'],Object.entries(replay.group_checks).map(([k,r])=>[({pilot:'初轮',FINAL:'历史复测'})[k]||k,r.files,num(r.rows),r.labels_changed,num(r.scores_changed),r.max_abs_score_delta.toExponential(3)]))}
+  <p>检查 ${replay.inner_fits} 份原方案训练记录，身份或最佳轮次变化 ${replay.identity_or_best_epoch_changes.length} 份。${replay.candidate_choices} 份候选选择中有 ${replay.changed_candidate_paths.length} 份改变。历史终端配置${replay.same_final_model_specs?'一致':'有变化'}。</p>
+  ${files([['replay.json','历史复现核查'],['replay_pairs.csv','每个文件的配对差异']])}</article>
+  <article><h2>重复跨被试验证的核查范围</h2>
+  ${summary([['外层评价',num(audit.evaluations)],['外层重新拟合',num(audit.refits)],['内层候选训练',num(audit.inner_candidate_fits)],['外层预测行',num(audit.outer_trial_predictions)]])}
+  <p>每人所有试次和轮次同组。每个外层折留出 21 人或 22 人，用其余人做三折内层选择，选好参数后在 87 人或 88 人上从头训练。外评数据不参与早停和选参。</p>
+  <p>原始数据含 327 份 EDF，来自 R04、R08、R12。剔除一个不足 3 秒的试次，保留左手 2,479 次、右手 2,438 次。两种原生采样率统一到 160 Hz。基线为 64 通道、提示后 0 至 3 秒、4–40 Hz 连续双向滤波。</p>
+  <p>重新检查训练与外评人群、试次编号、真实标签、内层选参、模型文件校验值、神经网络标准化参数和各项指标。E6 复用同一基线权重，评价次数高于拟合次数。多次预测没有增加独立被试数。</p>
+  ${table(['实验','计划和核查一致的评价次数'],Object.entries(audit.groups).map(([k,v])=>[k==='E1'?'E1 · 主实验':groups[k][0],num(v)]))}
+  <p class="hint">本地记录的训练警告共 ${audit.warnings.length} 条，详细信息见核查文件。采集时的提示内容、个体差异与设备变化都可能影响外推，需用独立数据另行验证。</p>
+  ${files([['design.json','训练前登记'],['context_audit.json','原始信号及时间窗'],['verification.json','完整性核查'],['results.json','分析结果']])}</article>`;
+}
+
+const ids=['overview','model','trial','effects','signals','cost','verify'];
+function route(){
+  const [key,arg,item]=location.hash.slice(1).split('/');
+  const id=ids.includes(key)?key:'overview';
+  ids.forEach(n=>$(n).hidden=n!==id);
+  document.querySelectorAll('nav a').forEach(a=>{
+    if(a.hash==='#'+id)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  if(id==='model'){
+    if(names.includes(arg))current=arg;
+    model(current);
+  }else if(id==='trial'){
+    if(names.includes(arg)){
+      reset();$('watch').value=arg;$('errors').checked=true;filter();
+    }else if(arg==='example'&&trials.some(v=>v[0]===item)){
+      reset();$('search').value=item;filter();
+    }else record();
+  }else if(id==='effects'){
+    if(Object.keys(groups).includes(arg))group=arg;
+    effects();
+  }else if(!$(id).children.length){
+    ({overview,signals,cost,verify})[id]();
+  }
+  const active=document.querySelector('nav [aria-current]');
+  if(active&&active.scrollIntoView)active.scrollIntoView({block:'nearest',inline:'nearest'});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>

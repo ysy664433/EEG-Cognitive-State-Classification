@@ -1,0 +1,228 @@
+{
+  "design": "70f0bef4e089064242b4ec459e052b5c0b421b877a6f6fa903b8ce6fa09e0a3f",
+  "benchmark_sha256": "b643fcefe6cb2ad5980031e26432554324e992a37a042862b380a24b84b2140c",
+  "scope": "All first-repeat folds of neural models with any reload label change",
+  "examples": "Every changed decision and each nonzero largest fold deviation per mode",
+  "seed": 113,
+  "batch": 64,
+  "threshold": 0.5,
+  "identical_passes": 2,
+  "cuda_matmul_tf32": false,
+  "modes": {
+    "cpu": {
+      "cudnn_tf32": false
+    },
+    "cuda": {
+      "cudnn_tf32": true
+    },
+    "cuda_no_tf32": {
+      "cudnn_tf32": false
+    }
+  },
+  "folds": [
+    {
+      "model": "lstm",
+      "split": "r1f1",
+      "n": 987,
+      "examples": [
+        {
+          "trial": "S007_R12_E027",
+          "truth": 1,
+          "reference": 0.8884678483009338,
+          "scores": {
+            "cpu": 0.8924275040626526,
+            "cuda": 0.8884678483009338,
+            "cuda_no_tf32": 0.892427921295166
+          },
+          "flipped": []
+        },
+        {
+          "trial": "S016_R04_E013",
+          "truth": 1,
+          "reference": 0.5001698732376099,
+          "scores": {
+            "cpu": 0.4999728798866272,
+            "cuda": 0.5001698732376099,
+            "cuda_no_tf32": 0.4999728202819824
+          },
+          "flipped": [
+            "cpu",
+            "cuda_no_tf32"
+          ]
+        }
+      ],
+      "comparisons": {
+        "cpu": {
+          "flips": 1,
+          "max_abs": 0.00395965576171875,
+          "median_abs": 4.8995018005371094e-05,
+          "p99_abs": 0.0012150562833994627
+        },
+        "cuda": {
+          "flips": 0,
+          "max_abs": 0.0,
+          "median_abs": 0.0,
+          "p99_abs": 0.0
+        },
+        "cuda_no_tf32": {
+          "flips": 1,
+          "max_abs": 0.003960072994232178,
+          "median_abs": 4.8995018005371094e-05,
+          "p99_abs": 0.0012147915549576283
+        }
+      }
+    },
+    {
+      "model": "lstm",
+      "split": "r1f2",
+      "n": 1002,
+      "examples": [
+        {
+          "trial": "S003_R12_E001",
+          "truth": 1,
+          "reference": 0.20044173300266266,
+          "scores": {
+            "cpu": 0.1508341282606125,
+            "cuda": 0.20044173300266266,
+            "cuda_no_tf32": 0.15082906186580658
+          },
+          "flipped": []
+        }
+      ],
+      "comparisons": {
+        "cpu": {
+          "flips": 0,
+          "max_abs": 0.04960760474205017,
+          "median_abs": 6.36465847492218e-05,
+          "p99_abs": 0.0008511216146871448
+        },
+        "cuda": {
+          "flips": 0,
+          "max_abs": 0.0,
+          "median_abs": 0.0,
+          "p99_abs": 0.0
+        },
+        "cuda_no_tf32": {
+          "flips": 0,
+          "max_abs": 0.04961267113685608,
+          "median_abs": 6.364285945892334e-05,
+          "p99_abs": 0.0008511794148944318
+        }
+      }
+    },
+    {
+      "model": "lstm",
+      "split": "r1f3",
+      "n": 1002,
+      "examples": [
+        {
+          "trial": "S062_R12_E025",
+          "truth": 0,
+          "reference": 0.4419662654399872,
+          "scores": {
+            "cpu": 0.44314175844192505,
+            "cuda": 0.4419662654399872,
+            "cuda_no_tf32": 0.4431416690349579
+          },
+          "flipped": []
+        }
+      ],
+      "comparisons": {
+        "cpu": {
+          "flips": 0,
+          "max_abs": 0.0011754930019378662,
+          "median_abs": 5.485117435455322e-05,
+          "p99_abs": 0.000319861137541011
+        },
+        "cuda": {
+          "flips": 0,
+          "max_abs": 0.0,
+          "median_abs": 0.0,
+          "p99_abs": 0.0
+        },
+        "cuda_no_tf32": {
+          "flips": 0,
+          "max_abs": 0.0011754035949707031,
+          "median_abs": 5.4836273193359375e-05,
+          "p99_abs": 0.00031986174872145057
+        }
+      }
+    },
+    {
+      "model": "lstm",
+      "split": "r1f4",
+      "n": 981,
+      "examples": [
+        {
+          "trial": "S083_R08_E025",
+          "truth": 1,
+          "reference": 0.27701810002326965,
+          "scores": {
+            "cpu": 0.27476203441619873,
+            "cuda": 0.27701810002326965,
+            "cuda_no_tf32": 0.2747621238231659
+          },
+          "flipped": []
+        }
+      ],
+      "comparisons": {
+        "cpu": {
+          "flips": 0,
+          "max_abs": 0.002256065607070923,
+          "median_abs": 4.786252975463867e-05,
+          "p99_abs": 0.0007929146522656083
+        },
+        "cuda": {
+          "flips": 0,
+          "max_abs": 0.0,
+          "median_abs": 0.0,
+          "p99_abs": 0.0
+        },
+        "cuda_no_tf32": {
+          "flips": 0,
+          "max_abs": 0.0022559762001037598,
+          "median_abs": 4.792213439941406e-05,
+          "p99_abs": 0.0007929265848360956
+        }
+      }
+    },
+    {
+      "model": "lstm",
+      "split": "r1f5",
+      "n": 945,
+      "examples": [
+        {
+          "trial": "S068_R12_E019",
+          "truth": 0,
+          "reference": 0.14882120490074158,
+          "scores": {
+            "cpu": 0.14941541850566864,
+            "cuda": 0.14882120490074158,
+            "cuda_no_tf32": 0.14941547811031342
+          },
+          "flipped": []
+        }
+      ],
+      "comparisons": {
+        "cpu": {
+          "flips": 0,
+          "max_abs": 0.000594213604927063,
+          "median_abs": 2.6941299438476562e-05,
+          "p99_abs": 0.0003298211086075753
+        },
+        "cuda": {
+          "flips": 0,
+          "max_abs": 0.0,
+          "median_abs": 0.0,
+          "p99_abs": 0.0
+        },
+        "cuda_no_tf32": {
+          "flips": 0,
+          "max_abs": 0.0005942732095718384,
+          "median_abs": 2.6911497116088867e-05,
+          "p99_abs": 0.0003298962255939841
+        }
+      }
+    }
+  ]
+}

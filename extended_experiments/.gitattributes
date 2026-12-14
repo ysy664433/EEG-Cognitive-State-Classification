@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+LICENSE -text !eol
+configs/split_manifest.json -text !eol
+configs/study_folds.json -text !eol
+reports/data_audit.json -text !eol
+reports/window_audit.json -text !eol
+reports/final_v1/comparison.csv -text !eol
+reports/final_v1/frozen_protocol.json -text !eol
