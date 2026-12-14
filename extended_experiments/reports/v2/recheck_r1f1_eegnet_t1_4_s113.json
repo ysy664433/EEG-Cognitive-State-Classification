@@ -1,0 +1,30 @@
+{
+  "design": "70f0bef4e089064242b4ec459e052b5c0b421b877a6f6fa903b8ce6fa09e0a3f",
+  "refit": "r1f1/eegnet/t1_4/s113",
+  "scope": "Separate repeat of a sleep-interrupted training job; excluded from study counts.",
+  "recorded_seconds": 3252.412923400014,
+  "repeat_seconds": 206.2946787999972,
+  "original_fit_sha256": "a4f28538849e6764fe355c37d4cd345ef5f9ba20f4d829ed7ae7e2b284e406ab",
+  "repeat_fit_sha256": "78f3fff2cdc3d02e234e72ec021ff933613c37903523e5f5d3b81473101e162c",
+  "training_history_identical": true,
+  "n_parameter_and_buffer_tensors": 23,
+  "changed_tensors": [],
+  "arrays": {
+    "scaler.npz": {
+      "mean": true,
+      "std": true,
+      "channels": true
+    },
+    "predictions.npz": {
+      "trial_ids": true,
+      "score": true,
+      "pred": true,
+      "subjects": true,
+      "truth": true,
+      "runs": true
+    }
+  },
+  "trials": 987,
+  "class_changes": 0,
+  "max_abs_score_change": 0.0
+}

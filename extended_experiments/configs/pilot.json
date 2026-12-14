@@ -1,0 +1,15 @@
+{
+  "experiment": "pilot_full_train_val",
+  "stage": "development_pilot_not_final_benchmark",
+  "models": ["band_svm", "random_forest", "knn", "csp_svm", "ts_lr", "cnn", "eegnet", "shallow", "lstm", "cnn_lstm"],
+  "seed": 42,
+  "epochs": 30,
+  "patience": 10,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "cpu_threads": 4,
+  "device": "cuda",
+  "selection_metric": "subject_mean_balanced_accuracy",
+  "test_evaluation": false
+}

@@ -1,0 +1,37 @@
+{
+  "state": "passed",
+  "design": "70f0bef4e089064242b4ec459e052b5c0b421b877a6f6fa903b8ce6fa09e0a3f",
+  "groups": {
+    "E1": 330,
+    "E2": 20,
+    "E6": 600,
+    "E3": 150,
+    "E4": 200,
+    "control": 185,
+    "E5": 315,
+    "readout": 30
+  },
+  "evaluations": 1830,
+  "refits": 1230,
+  "refit_epochs": 71076,
+  "inner_trial_scores": 60125076,
+  "inner_neural_epochs": 45000,
+  "inner_candidate_fits": 1305,
+  "outer_trial_predictions": 1799622,
+  "subject_records": 39894,
+  "warnings": [],
+  "audit_files": {
+    "subject_scores.csv": "0f3065b57886b9db72f70bbb1a7a0863da32fdf7be68ab702da7127be1f5ea9e",
+    "refits.csv": "6dd9bd1c54db29e8a3e7e57840b0f0532088db80d700d2bfe6e6bff9f7878ee9",
+    "evaluations.csv": "112ff00c38c74286bc19aa611242ade76fb37a959b031a6d3aeda1fc24f98fa1",
+    "evidence.json": "5365e9ae84a6b0495a33b4405a0b55cf22389ac4c6b50b54b2190a55cd52e77d"
+  },
+  "checks": [
+    "109 subjects per repeat, no overlap, every outer ID and label",
+    "selected candidates and epochs recomputed from all inner predictions",
+    "class-preserving shuffles and nested subject-count subsets",
+    "prediction, history, model and input hashes",
+    "neural scalers from fitting subjects only",
+    "hard decisions, macro metrics, subject-mean balanced accuracy"
+  ]
+}

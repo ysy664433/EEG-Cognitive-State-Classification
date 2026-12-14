@@ -1,0 +1,24 @@
+{
+  "state": "passed",
+  "scope": "short software checks only, no scores used in model selection",
+  "checks": [
+    "15 outer and 45 inner partitions",
+    "unique jobs",
+    "BA parity on unequal trial counts",
+    "pre-cue unaffected by changing post-cue data at 128 and 160 Hz",
+    "10 dB and four channels",
+    "per-run label shuffle",
+    "all registered classical candidates vs complete pipelines",
+    "train-only refit, reloaded neural predictions, subject boundaries"
+  ],
+  "expected_evaluations": {
+    "E1": 330,
+    "E2": 20,
+    "E3": 150,
+    "E4": 200,
+    "control": 185,
+    "E5": 315,
+    "E6": 600,
+    "readout": 30
+  }
+}
