@@ -1,0 +1,4 @@
+fold: r1f1
+seed: 113
+models: all
+metrics: [accuracy, ba, macro_f1, auc]

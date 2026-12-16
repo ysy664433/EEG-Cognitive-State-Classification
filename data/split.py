@@ -1,38 +1,67 @@
-"""按受试者划分 EEGMMIDB 训练集、验证集和测试集。"""
+"""按被试生成 EEGMMIDB 的 3 次重复、外层 5 折、内层 3 折划分。"""
 
+import json
 from pathlib import Path
 
 import numpy as np
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import KFold
 
 ROOT = Path(__file__).resolve().parent
 INPUT_DIR = ROOT / "processed" / "eegmmidb" / "subjects"
-OUTPUT_DIR = ROOT / "splits" / "eegmmidb" / "binary"
-SEED = 42
+OUTPUT_FILE = ROOT / "splits" / "eegmmidb" / "binary" / "nested_cv.json"
+FOLD_SEEDS = (61031, 61033, 61051)
 SAMPLE_FIELDS = ("X", "features", "y", "subjects", "runs")
 INFO_FIELDS = ("channels", "fs", "class_names", "bands")
 
 
-def save_split(name, files):
+def partitions(subjects):
+    """沿用十模型 V2 主实验的被试顺序、折编号和随机种子。"""
+    people = np.array(sorted(subjects))
+    for repeat, seed in enumerate(FOLD_SEEDS):
+        outer = KFold(n_splits=5, shuffle=True, random_state=seed)
+        for fold, (train_idx, test_idx) in enumerate(outer.split(people)):
+            pool = people[train_idx]
+            inner = KFold(n_splits=3, shuffle=True, random_state=seed * 10 + fold)
+            # 内层选参后用完整 pool 重新训练，outer 只用于最终测试。
+            yield {
+                "key": f"r{repeat + 1}f{fold + 1}",
+                "repeat": repeat,
+                "fold": fold,
+                "pool": pool.tolist(),
+                "outer": people[test_idx].tolist(),
+                "inner": [
+                    {"train": pool[a].tolist(), "val": pool[b].tolist()}
+                    for a, b in inner.split(pool)
+                ],
+            }
+
+
+def load_subjects(subjects):
+    """按被试编号读取一组数据，保留原 NPZ 的字段。"""
     samples = {key: [] for key in SAMPLE_FIELDS}
-    for path in files:
-        with np.load(path) as data:
+    for i, subject in enumerate(subjects):
+        with np.load(INPUT_DIR / f"{subject}.npz") as data:
+            if i == 0:
+                info = {key: data[key] for key in INFO_FIELDS}
             for key in SAMPLE_FIELDS:
                 samples[key].append(data[key])
-            info = {key: data[key] for key in INFO_FIELDS}
     result = {key: np.concatenate(values) for key, values in samples.items()}
-    np.savez_compressed(OUTPUT_DIR / f"{name}.npz", **result, **info)
-    print(f"{name}: {len(files)} 名受试者，{len(result['y'])} 个试次")
+    return {**result, **info}
 
 
 def main():
-    files = sorted(INPUT_DIR.glob("S[0-9][0-9][0-9].npz"))
-    train, remaining = train_test_split(files, test_size=0.3, random_state=SEED)
-    val, test = train_test_split(remaining, test_size=0.5, random_state=SEED)
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, group in (("train", train), ("val", val), ("test", test)):
-        save_split(name, group)
-    print(f"划分完成：{OUTPUT_DIR}")
+    subjects = sorted(path.stem for path in INPUT_DIR.glob("S[0-9][0-9][0-9].npz"))
+    if len(subjects) < 5:
+        raise ValueError(f"嵌套划分至少需要 5 名被试，请检查 {INPUT_DIR}")
+    if subjects != [f"S{i:03d}" for i in range(1, 110)]:
+        print("提示：当前被试名单与十模型 V2 不同，生成的划分也会不同。")
+
+    # 只保存被试名单，避免在不同折中重复存储 EEG 信号。
+    folds = list(partitions(subjects))
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_FILE.write_text(json.dumps(folds, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(subjects)} 名被试，{len(folds)} 个外层折，每折含 3 个内层划分")
+    print(f"划分已保存至 {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":

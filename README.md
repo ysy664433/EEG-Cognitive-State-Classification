@@ -1,5 +1,29 @@
 # EEG Cognitive State Classification
 
+## 当前项目结构
+
+| 目录 | 内容 |
+|---|---|
+| [data](data/README.md) | 下载、预处理、按被试生成嵌套交叉验证划分 |
+| [models](models/README.md) | 十个独立模型目录，共用 api.py 和命令行入口 |
+| [experiments](experiments/README.md) | 性能对比、跨被试泛化、信号鲁棒性和频带消融 |
+| [extended_experiments](extended_experiments/README.md) | 原 V2 报告、图表和复现说明 |
+
+安装依赖请运行 `python -m pip install -r requirements.txt`。旧版 V2 Python 源码归档在根目录的 `extended_experiments_source.zip`。只有复现旧实验时才需要将其解压到 `extended_experiments/`，保留压缩包内的目录层次，再使用原复核命令。
+
+已有预处理数据和划分时，在仓库根目录运行以下命令。省略模型名即可依次处理全部十个模型。
+
+```bash
+python -m models train eegnet
+python -m models test eegnet
+python -m models predict eegnet S004
+```
+
+每个模型也可单独执行，例如 `python models/eegnet/train.py`。每个综合实验先运行对应目录的 run.py，再运行 plot.py。
+
+<details>
+<summary>早期三模型项目方案（历史记录，路径和命令已过时）</summary>
+
 **基于传统机器学习与 EEG 专用深度学习的左右手运动想象分类系统**
 
 ## 1. 项目简介
@@ -518,3 +542,5 @@ models/模型名称/outputs/
 - 不同通道组合的消融实验。
 
 ---
+
+</details>
