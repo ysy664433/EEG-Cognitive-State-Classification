@@ -30,3 +30,5 @@ models/*/outputs/*
 # System
 .DS_Store
 Thumbs.db
+/models/runs/
+experiments/*/outputs/

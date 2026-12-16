@@ -1,0 +1,4 @@
+fold: r1f1
+seed: 113
+models: [band_svm, random_forest, knn]
+bands: [theta, alpha, beta, low_gamma]

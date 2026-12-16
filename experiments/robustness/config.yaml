@@ -1,0 +1,6 @@
+fold: r1f1
+seed: 113
+models: all
+snr_db: [10, 20]
+drop_channels: [1, 4]
+repeats: 3
