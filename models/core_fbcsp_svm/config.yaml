@@ -1,0 +1,5 @@
+# 3 × 4 × 2 × 5 = 120 组。频带边界见 model.py 中的 BANKS。
+bank: [standard, equal4, motor]
+components: [2, 4, 6, 8]
+kernel: [linear, rbf]
+C: [0.01, 0.1, 1.0, 10.0, 100.0]

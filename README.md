@@ -1,25 +1,47 @@
 # EEG Cognitive State Classification
 
+## 三个核心模型的跨被试表现
+
+换一组训练时没见过的人，模型还能分清左手和右手运动想象吗？我们用 EEGMMIDB 的 109 名受试者、4,917 个试次比较三个核心模型和七个对照。每次把一组完整的受试者留作测试，外层五折重复三次，内层三折选参。每个人在总分中权重相同。
+
+| 核心模型 | 提取特征的方法 | 逐人平均 BA | 逐人宏 F1 |
+|---|---|---:|---:|
+| [FBCSP + SVM](models/core_fbcsp_svm/README.md) | 分频带学习空间滤波器，再用 SVM 分类 | 66.46% | 63.68% |
+| [ShallowFBCSPNet](models/core_shallow/README.md) | 时间和空间卷积后估计局部功率 | **77.62%** | **76.41%** |
+| [EEGNet](models/core_eegnet/README.md) | 深度空间卷积和可分离卷积 | 76.45% | 74.95% |
+
+ShallowFBCSPNet 的平均平衡准确率（BA）比 EEGNet 高 1.17 个百分点。七项历史对照中，CNN-LSTM 的平均 BA 为 77.45%，和 ShallowFBCSPNet 相差 0.17 个百分点，暂不能认为其中一个稳定领先。
+
+[核心模型结果和逐折数据](results/course_three/README.md) · [七个对照与运行方法](models/README.md) · [V2 历史报告](extended_experiments/README.md)
+
+## 从哪里开始看
+
+- **准备汇报**　点击上表的模型名，查看原理、公式和计算示例。三种方法在同一批人上的表现见[逐人对比图](results/course_three/main.png)。
+- **查参数和成绩**　先看[结果文件说明](results/course_three/README.md#每个文件看什么)。[Shallow 第一折示例](results/course_three/README.md#第一轮第一折的选参示例)演示怎样从 4 组候选找到入选参数、测试分数和总成绩。
+- **读代码或复现**　[模型文件说明](models/README.md#每个文件看什么)列出模型结构、参数配置和运行入口。[数据说明](data/README.md)介绍试次预处理和人员划分。
+
 ## 当前项目结构
 
 | 目录 | 内容 |
 |---|---|
 | [data](data/README.md) | 下载、预处理、按被试生成嵌套交叉验证划分 |
-| [models](models/README.md) | 十个独立模型目录，共用 api.py 和命令行入口 |
+| [models](models/README.md) | 三个核心模型和七个对照，共用训练、测试和预测接口 |
+| [results/course_three](results/course_three/README.md) | 核心模型的汇总图、选参记录和逐折指标 |
 | [experiments](experiments/README.md) | 性能对比、跨被试泛化、信号鲁棒性和频带消融 |
 | [extended_experiments](extended_experiments/README.md) | 原 V2 报告、图表和复现说明 |
 
-安装依赖请运行 `python -m pip install -r requirements.txt`。旧版 V2 Python 源码归档在根目录的 `extended_experiments_source.zip`。只有复现旧实验时才需要将其解压到 `extended_experiments/`，保留压缩包内的目录层次，再使用原复核命令。
+## 运行核心模型
 
-已有预处理数据和划分时，在仓库根目录运行以下命令。省略模型名即可依次处理全部十个模型。
+在仓库根目录运行 `python -m pip install -r requirements-course.txt` 安装实验所用依赖。从零准备数据时，依次执行 `python data/download.py`、`python data/preprocess.py`、`python data/split.py`。
+
+准备好预处理数据、划分和配套权重后，可以一次测试三个核心模型，也可以单独运行 ShallowFBCSPNet。默认使用第一轮第一折、种子 113。
 
 ```bash
-python -m models train eegnet
-python -m models test eegnet
-python -m models predict eegnet S004
+python -m models test core
+python -m models predict shallow S004
 ```
 
-每个模型也可单独执行，例如 `python models/eegnet/train.py`。每个综合实验先运行对应目录的 run.py，再运行 plot.py。
+没有权重时，可以先用 `python -m models train core` 训练默认折。指定 `all` 或省略模型名会运行全部十个模型。核心模型权重包只包含这三个模型，七个对照需要各自的权重。详见[模型目录与命令](models/README.md)。
 
 <details>
 <summary>早期三模型项目方案（历史记录，路径和命令已过时）</summary>

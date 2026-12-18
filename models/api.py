@@ -1,4 +1,4 @@
-"""十模型共用的内层选参、外层训练、测试和预测接口。"""
+"""各模型共用的内层选参、外层训练、测试和预测接口。"""
 import json
 import os
 import random
@@ -20,7 +20,8 @@ import yaml
 
 POWER = ("band_svm", "random_forest", "knn")
 NEURAL = ("cnn", "eegnet", "shallow", "lstm", "cnn_lstm")
-ALL_MODELS = POWER + ("csp_svm", "ts_lr") + NEURAL
+CORE_MODELS = ("fbcsp_svm", "shallow", "eegnet")
+ALL_MODELS = POWER + ("fbcsp_svm", "ts_lr") + NEURAL
 
 ROOT = Path(__file__).resolve().parent
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -90,34 +91,36 @@ def folds():
     return {s["key"]: s for s in json.loads(OUTPUT_FILE.read_text(encoding="utf-8"))}
 
 
+def model_dir(name):
+    """核心模型的文件夹用 core_ 标记，命令和实验配置仍用简短名称。"""
+    if name not in ALL_MODELS:
+        raise ValueError(f"未知模型 {name}，可用名称为 {', '.join(ALL_MODELS)}")
+    return f"core_{name}" if name in CORE_MODELS else name
+
+
 def folder(name, key, seed, kind="weights"):
-    return ROOT / name / kind / key / f"s{seed}"
+    return ROOT / model_dir(name) / kind / key / f"s{seed}"
 
 
 def candidates_for(name):
-    grid = yaml.safe_load((ROOT / name / "config.yaml").read_text(encoding="utf-8"))
+    grid = yaml.safe_load((ROOT / model_dir(name) / "config.yaml").read_text(encoding="utf-8"))
     return [dict(zip(grid, values)) for values in product(*grid.values())]
 
 
 def classical(name, params, seed):
-    return import_module(f"{__package__}.{name}.model").build(params, seed)
+    return import_module(f"{__package__}.{model_dir(name)}.model").build(params, seed)
 
 
 def neural(name, channels, times, params):
-    net = import_module(f"{__package__}.{name}.model").build(channels, times, params)
-    if name in ("eegnet", "shallow"):
-        for layer in net.modules():
-            if isinstance(layer, (torch.nn.Conv1d, torch.nn.Conv2d, torch.nn.Linear)):
-                torch.nn.init.xavier_uniform_(layer.weight)
-                if layer.bias is not None:
-                    torch.nn.init.zeros_(layer.bias)
-    return net
+    # 两个核心网络保留 Braindecode 自身的参数初始化。
+    return import_module(f"{__package__}.{model_dir(name)}.model").build(channels, times, params)
 
 
 def inputs(name, data):
     if name in POWER:
         return data["features"] if "features" in data else bandpower_features(data["X"])
-    return data["X"].astype(np.float32 if name in NEURAL else np.float64, copy=False)
+    dtype = np.float32 if name in NEURAL or name == "fbcsp_svm" else np.float64
+    return data["X"].astype(dtype, copy=False)
 
 
 def tensor(x, mean, std):
@@ -132,9 +135,13 @@ def fit_net(name, params, seed, x, y, epochs, val=None):
         vx = tensor(val["X"], mean, std)
     net = neural(name, *x.shape[1:], params).to(DEVICE)
     optimizer = torch.optim.AdamW(net.parameters(), lr=params["lr"], weight_decay=DECAY)
-    weights = torch.tensor(len(y) / (2 * np.bincount(y)), dtype=torch.float32, device=DEVICE)
-    loss = torch.nn.CrossEntropyLoss(weight=weights)
     targets = torch.as_tensor(y, dtype=torch.long, device=DEVICE)
+    if name in CORE_MODELS:
+        # 与课程实验相同，在训练设备上按 float32 计算类别权重。
+        weights = len(y) / (2 * torch.bincount(targets, minlength=2).float())
+    else:
+        weights = torch.tensor(len(y) / (2 * np.bincount(y)), dtype=torch.float32, device=DEVICE)
+    loss = torch.nn.CrossEntropyLoss(weight=weights)
     rng = torch.Generator().manual_seed(seed)
     scores = []
     for _ in range(epochs):
@@ -166,6 +173,13 @@ def select(name, split, epochs):
             vx = inputs(name, val)
         sizes.append(len(part["val"]))
         counts.append(len(val["y"]))
+        if name == "fbcsp_svm":
+            from .core_fbcsp_svm.model import validation_predictions
+            # 同一内折的候选复用仅从该折训练集拟合的 CSP，避免重复滤波。
+            preds = validation_predictions(x, y, vx, candidates)
+            curves.append([([classification_summary(val["y"], val["subjects"], p)["ba"]], [0.])
+                           for p in preds])
+            continue
         rows = []
         for params in candidates:
             if name in NEURAL:
@@ -204,8 +218,12 @@ def train(name, key="r1f1", seed=113, epochs=EPOCHS):
 
 def _load(name, path):
     filename = "model.pt" if name in NEURAL else "model.joblib"
-    if not (path / filename).exists():
+    # 旧 runs 下同名手写网络的结构与核心模型不兼容。
+    if name not in CORE_MODELS and not (path / filename).exists():
         path = ROOT / "runs" / name / path.parent.name / path.name
+    if name in CORE_MODELS and not (path / filename).is_file():
+        expected = (path / filename).relative_to(ROOT.parent)
+        raise FileNotFoundError(f"缺少核心模型权重 {expected}，请解压配套权重或先训练对应折和种子。")
     if name in NEURAL:
         return torch.load(path / "model.pt", map_location="cpu", weights_only=True)
     return joblib.load(path / "model.joblib")
@@ -217,6 +235,10 @@ def _predict(name, data, meta, model):
         order = [channels.index(c) for c in meta["channels"]]
         data = {"X": data["X"][:, order, :]}
     x = inputs(name, data)
+    if name == "fbcsp_svm":
+        # 只做一次子频带滤波，标签和连续得分来自同一组决策值。
+        scores = model.decision_function(x)
+        return (scores >= 0).astype(np.int64), scores
     if name not in NEURAL:
         scores, labels = classify(model, x)
         return labels, scores
