@@ -1,0 +1,231 @@
+{
+  "outer_seeds": [
+    61031,
+    61033,
+    61051
+  ],
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "subjects": 109,
+  "trials": 4917,
+  "split_reference": "data/split.py @ 74e41495c8fc05b34efacc54f71d21f8fe342d63",
+  "models": {
+    "FBCSP_SVM": {
+      "model": "FBCSP_SVM",
+      "fs": 160,
+      "samples": 480,
+      "bands": {
+        "standard": [
+          [
+            4,
+            8
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            13,
+            30
+          ],
+          [
+            30,
+            40
+          ]
+        ],
+        "equal4": [
+          [
+            4,
+            8
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            12,
+            16
+          ],
+          [
+            16,
+            20
+          ],
+          [
+            20,
+            24
+          ],
+          [
+            24,
+            28
+          ],
+          [
+            28,
+            32
+          ],
+          [
+            32,
+            36
+          ],
+          [
+            36,
+            40
+          ]
+        ],
+        "motor": [
+          [
+            8,
+            13
+          ],
+          [
+            13,
+            20
+          ],
+          [
+            20,
+            30
+          ]
+        ]
+      },
+      "control": {
+        "broadband": [
+          [
+            4,
+            40
+          ]
+        ]
+      },
+      "filter_order": 4,
+      "shrinkage": 0.1,
+      "components": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "kernel": [
+        "linear",
+        "rbf"
+      ],
+      "C": [
+        0.01,
+        0.1,
+        1.0,
+        10.0,
+        100.0
+      ],
+      "gamma": "scale",
+      "class_weight": "balanced",
+      "selection": "validation_subject_ba"
+    },
+    "ShallowFBCSPNet": {
+      "model": "ShallowFBCSPNet",
+      "library": "braindecode",
+      "version": "1.2.0",
+      "fs": 160,
+      "samples": 480,
+      "seeds": [
+        113,
+        227,
+        349
+      ],
+      "primary_seed": 113,
+      "batch_size": 64,
+      "epochs": 100,
+      "optimizer": "AdamW",
+      "weight_decay": 0.0001,
+      "gradient_clip": 5.0,
+      "loss": "weighted_cross_entropy",
+      "selection": "mean_validation_subject_ba",
+      "candidates": [
+        {
+          "time": 16,
+          "pool": 48,
+          "stride": 10,
+          "dropout": 0.5,
+          "lr": 0.0003
+        },
+        {
+          "time": 16,
+          "pool": 48,
+          "stride": 10,
+          "dropout": 0.5,
+          "lr": 0.001
+        },
+        {
+          "time": 25,
+          "pool": 75,
+          "stride": 15,
+          "dropout": 0.5,
+          "lr": 0.0003
+        },
+        {
+          "time": 25,
+          "pool": 75,
+          "stride": 15,
+          "dropout": 0.5,
+          "lr": 0.001
+        }
+      ]
+    },
+    "EEGNet": {
+      "model": "EEGNet",
+      "library": "braindecode",
+      "version": "1.2.0",
+      "fs": 160,
+      "samples": 480,
+      "seeds": [
+        113,
+        227,
+        349
+      ],
+      "primary_seed": 113,
+      "batch_size": 64,
+      "epochs": 100,
+      "optimizer": "AdamW",
+      "weight_decay": 0.0001,
+      "gradient_clip": 5.0,
+      "loss": "weighted_cross_entropy",
+      "selection": "mean_validation_subject_ba",
+      "candidates": [
+        {
+          "time": 40,
+          "dropout": 0.5,
+          "lr": 0.001
+        },
+        {
+          "time": 40,
+          "dropout": 0.5,
+          "lr": 0.002
+        },
+        {
+          "time": 80,
+          "dropout": 0.5,
+          "lr": 0.001
+        },
+        {
+          "time": 80,
+          "dropout": 0.5,
+          "lr": 0.002
+        }
+      ]
+    }
+  },
+  "inner_seed": 113,
+  "refit_seeds": [
+    113,
+    227,
+    349
+  ],
+  "choose": "Max inner subject BA across all inner validation people at same epoch, rounded to 12 decimals. Tie: less clipped log loss for nets, earlier epoch then earlier candidate.",
+  "outer": "Refit from scratch on the full pool. SVM once. Each neural model with seeds 113,227,349.",
+  "report": "Within-person mean over seeds and repeats, then mean over all 109 people. Paired person bootstrap 20000 draws with seed 6803.",
+  "versions": {
+    "numpy": "2.2.6",
+    "scipy": "1.16.1",
+    "scikit-learn": "1.7.2",
+    "torch": "2.5.1+cu121",
+    "braindecode": "1.2.0",
+    "joblib": "1.6.0",
+    "pyyaml": "6.0.3"
+  }
+}

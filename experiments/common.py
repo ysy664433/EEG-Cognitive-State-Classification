@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-from models.api import ALL_MODELS, folder
+from models.api import ALL_MODELS, CORE_MODELS, folder
 
 
 def setup(file):
@@ -17,6 +17,8 @@ def setup(file):
     cfg = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
     if cfg["models"] == "all":
         cfg["models"] = ALL_MODELS
+    elif cfg["models"] == "core":
+        cfg["models"] = CORE_MODELS
     out = root / "outputs" / cfg["fold"] / f"s{cfg['seed']}"
     out.mkdir(parents=True, exist_ok=True)
     return cfg, out

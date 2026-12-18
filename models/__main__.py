@@ -1,15 +1,17 @@
 import argparse
 import json
 
-from .api import ALL_MODELS, EPOCHS, SEEDS, folds, predict, seeds, test, train
+from .api import ALL_MODELS, CORE_MODELS, EPOCHS, SEEDS, folds, predict, seeds, test, train
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="EEGMMIDB 十模型统一入口")
+    parser = argparse.ArgumentParser(description="EEGMMIDB 模型统一入口")
+    groups = {"all": ALL_MODELS, "core": CORE_MODELS, "course": CORE_MODELS}
     commands = parser.add_subparsers(dest="action", required=True)
     for action in ("train", "test", "predict"):
         cmd = commands.add_parser(action)
-        cmd.add_argument("model", nargs="?", default="all", choices=(*ALL_MODELS, "all"))
+        cmd.add_argument("model", nargs="?", default="all", choices=(*ALL_MODELS, *groups),
+                         help="单个模型名、core（三个核心模型，兼容 course）或 all（全部十个模型，默认）")
         if action == "predict":
             cmd.add_argument("input", help="被试编号或预处理后的 NPZ 路径")
         if action == "train":
@@ -18,7 +20,7 @@ def main(argv=None):
         cmd.add_argument("--seed", default=str(SEEDS[0]), help="随机种子或 all")
 
     args = parser.parse_args(argv)
-    names = ALL_MODELS if args.model == "all" else [args.model]
+    names = groups.get(args.model, [args.model])
     keys = folds() if args.fold == "all" else [args.fold]
     seed = None if args.seed == "all" else int(args.seed)
     for name in names:

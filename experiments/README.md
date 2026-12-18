@@ -1,6 +1,8 @@
 # 综合实验
 
-从仓库根目录运行。先用 `python -m models train` 训练，再用 `python -m models test` 生成测试结果。默认使用 r1f1 和种子 113。只训练部分模型时，将对应实验 config.yaml 的 models 改为列表，如 `[eegnet, cnn]`。频带消融只支持 band_svm、random_forest 和 knn。
+从仓库根目录运行。分类性能、跨被试泛化和信号鲁棒性实验的 `config.yaml` 可以用 `models: core` 选择三个核心模型，用 `models: all` 选择全部十个模型，也可填写列表，如 `[eegnet, cnn]`。频带消融仅适用于 `band_svm`、`random_forest` 和 `knn`。
+
+只有核心模型权重时，先执行 `python -m models test core`，并把要运行的实验配置改为 `models: core`。默认使用第一轮第一折和种子 113。全量十模型比较需要另外七个对照的权重和相应输出。
 
 | 实验 | 输入 | 运行与绘图 |
 |---|---|---|
