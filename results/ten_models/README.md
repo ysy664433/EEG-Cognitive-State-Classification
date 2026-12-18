@@ -76,7 +76,8 @@ Shallow 的平均 BA 比 CNN-LSTM 高 0.17 个百分点，配对差值的 95% �
 | 分组、训练种子和个人成绩 | [图 05 和 06](method.md) |
 | 模型大小与 CPU 推理耗时 | [图 07](method.md#cost) |
 | 内层选参与受试者划分 | [图 08 和 09](method.md#design) |
-| 时间窗、读出方式、频带和信号扰动 | [图 10 至 12，V2 第一轮](supplement.md) |
+| 时间窗对照（待补） | [图 10](supplement.md) |
+| 读出方式、频带和信号扰动 | [图 11 和 12，V2 第一轮](supplement.md) |
 | 从单折分数算出三轮平均 BA | [Shallow 示例](data/README.md#主表怎么算) |
 | 330 份权重的测试结果 | [CPU 复核](data/README.md#权重复核) · [运行命令](../../models/README.md#已有权重时怎样运行) |
 
