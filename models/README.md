@@ -22,7 +22,7 @@
 | [随机森林](random_forest/README.md) | `random_forest` | 53.69% | 50.93% |
 | [KNN](knn/README.md) | `knn` | 50.59% | 49.20% |
 
-两张表采用相同的 109 人分组，外层五折重复三次，内层三折选参。三个核心模型重新训练，七个对照由 [V2 保存的折外预测](../extended_experiments/README.md)复算。V2 的宽带 CSP 和两套自写网络只保留在历史资料中。参见[十模型对比、个人差异与测试记录](../results/ten_models/README.md)。
+十个模型使用同一批 109 名受试者，外层五折重复三次，内层三折选参。三个核心模型重新训练，七个对照的成绩由 [V2 保存的折外预测](../extended_experiments/README.md)复算。[十模型对比与逐人成绩](../results/ten_models/README.md)
 
 ## 每个文件看什么
 
@@ -58,23 +58,21 @@ python data/split.py
 
 ## 已有权重时怎样运行
 
-在 [项目 Releases](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases) 中查找 `EEG-ten-models-weights-330.zip`，对应版本名 `ten-models-nested-330`。完整包有三个核心模型的 105 份权重和七个对照的 225 份权重。如果只看到 `ten-models-v2-r1-s113`，它只覆盖第一轮的种子 113，其中的旧版三个模型和当前实现不同。
+十模型权重包 `EEG-ten-models-weights-330.zip` 的版本标签为 `ten-models-nested-330`，包含三个核心模型的 105 份权重和七个对照的 225 份权重。[版本列表](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases)中的旧版 `ten-models-v2-r1-s113` 只有第一轮、种子 113 的 50 份权重，三个核心模型的实现也不同。
 
-只加载可信来源的文件。用 `SHA256SUMS.txt` 核对压缩包，`model_index.csv` 可以查每个模型的折号、种子和路径。解压到仓库根目录，确保能看到 `models/core_shallow/weights/r1f1/s113/model.pt`。解压前请备份已有的同名权重。
+只加载可信来源的权重。解压前备份同名文件，用 `SHA256SUMS.txt` 校验压缩包。将压缩包解压到仓库根目录后，第一折的 Shallow 权重应在 `models/core_shallow/weights/r1f1/s113/model.pt`。各模型的折号、种子和路径见 `model_index.csv`。
 
-数据和划分准备好后，按需要运行。
-
-| 要做什么 | 命令 |
+| 测试范围 | 命令 |
 |---|---|
-| 只测三个核心模型的第一轮第一折 | `python -m models test core` |
+| 三个核心模型，第一轮第一折 | `python -m models test core` |
 | 预测一名受试者的试次 | `python -m models predict shallow S004` |
-| 测试三个核心模型的全部 105 份权重 | `python -m models test core --fold all --seed all` |
-| 先测十个模型的默认折 | `python -m models test all` |
-| 测试十个模型的全部 330 份权重 | `python -m models test all --fold all --seed all` |
+| 三个核心模型，全部 105 份权重 | `python -m models test core --fold all --seed all` |
+| 十个模型，第一轮第一折 | `python -m models test all` |
+| 十个模型，全部 330 份权重 | `python -m models test all --fold all --seed all` |
 
-默认用第一轮第一折 `r1f1` 和种子 113。以 Shallow 为例，该次测试的 BA 为 78.87%，汇总三轮和各训练种子后，逐人平均 BA 为 77.62%。[从一次测试算到总分](../results/ten_models/data/README.md#主表怎么算) · [核对不同设备上的预测](../results/ten_models/data/README.md#权重复核)
+默认测试第一轮第一折 `r1f1`，种子为 113。Shallow 在这次测试中的 BA 为 78.87%，汇总三轮和所有训练种子后为 77.62%。[从一次测试算到总分](../results/ten_models/data/README.md#主表怎么算) · [不同设备的预测差异](../results/ten_models/data/README.md#权重复核)
 
-单次 `test` 的 BA 按人平均，其余指标按本折试次计算。单人预测只演示输入，评估时应使用该折留出的测试组。
+`test` 在该折的测试组上评分，BA 按人平均，其余指标按试次计算。`predict` 用于查看单人的预测结果。
 
 ## 如何从头训练
 
@@ -87,7 +85,7 @@ python -m models train all --fold all --seed all
 ```
 
 - `core` 选择三个核心模型，兼容别名 `course`。旧版宽带 CSP 的 `csp_svm` 已换为 `fbcsp_svm`。
-- `all` 或省略模型名选择全部十个模型。只有三模型权重时请显式选择 `core`。
+- `all` 或省略模型名会运行全部十个模型。只有三个核心模型的权重时，用 `core`。
 - `--fold all` 遍历 15 个外层折。`--seed all` 对神经网络和随机森林使用 113、227、349，其他模型只用 113。
 
 ## 模型目录与 Python 接口
