@@ -27,20 +27,13 @@
 
 在频带 $b$ 内，记 $X_b$ 为一个试次经滤波、各通道减去时间均值后的脑电矩阵，含 64 个电极和 480 个采样点。先算试次协方差 $C_b$。为了学习空间滤波器，将每个训练试次的协方差除以它的迹，再按左手和右手分别求平均并做收缩。
 
-```math
-C_b=\frac{X_bX_b^\top}{480}
-```
+$\displaystyle C_b=\frac{X_bX_b^\top}{480}$
 
-```math
-\Sigma_{b,c}=0.9\,\operatorname{mean}_{y=c}
-\left(\frac{C_b}{\operatorname{tr}(C_b)}\right)+0.1\,\frac{I_{64}}{64}
-```
+$\displaystyle \Sigma_{b,c}=0.9 \operatorname{mean}_{y=c}\left(\frac{C_b}{\operatorname{tr}(C_b)}\right)+0.1 \frac{I_{64}}{64}$
 
 这里 $c$ 表示左手 $L$ 或右手 $R$， $I_{64}$ 是单位矩阵。CSP 求解下面的广义特征值问题。
 
-```math
-\Sigma_{b,R}w=\lambda(\Sigma_{b,L}+\Sigma_{b,R})w
-```
+$\displaystyle \Sigma_{b,R}w=\lambda(\Sigma_{b,L}+\Sigma_{b,R})w$
 
 向量 $w$ 给出 64 个电极的权重。 $\lambda$ 越大，投影后右手类的相对方差越大，越小则越偏向左手类。每个频带从特征值的两端交替选取方向。
 
@@ -48,10 +41,7 @@ C_b=\frac{X_bX_b^\top}{480}
 
 对第 $j$ 个方向 $w_{b,j}$，计算投影随时间变化的方差，再取自然对数。这里使用原始频带信号的投影，迹归一化只用于上一步学习 CSP。
 
-```math
-f_{b,j}=\ln\!\left(\max\!\left(10^{-12},
-\operatorname{Var}_t(w_{b,j}^{\top}X_b)\right)\right)
-```
+$\displaystyle f_{b,j}=\ln\left(\max\left(10^{-12},\operatorname{Var}_t(w_{b,j}^{\top}X_b)\right)\right)$
 
 第一轮第一折将 8 个特征拼接，按训练集标准化为 $\tilde f$。该折使用线性 SVM， $C=1$。决策值为 $s=v^\top\tilde f+a$，其中 $v$ 和 $a$ 是分类器学到的权重和截距。 $s\geq 0$ 判为右手，否则判为左手。决策值不能直接当作概率。
 

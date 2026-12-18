@@ -27,13 +27,9 @@ ShallowFBCSPNet 用一个滑动的短窗口，记录**哪些信号在什么时�
 
 记 $z_{k,t}$ 为卷积和批归一化后第 $k$ 路在时刻 $t$ 的值。窗口编号 $j$ 从 0 开始，前两个窗口分别覆盖第 0–47 点和第 10–57 点。
 
-```math
-q_{k,j}=\frac{1}{48}\sum_{i=0}^{47} z_{k,10j+i}^{\,2}
-```
+$\displaystyle q_{k,j}=\frac{1}{48}\sum_{i=0}^{47} z_{k,10j+i}^{2}$
 
-```math
-p_{k,j}=\ln\!\left(\max\!\left(10^{-6},q_{k,j}\right)\right)
-```
+$\displaystyle p_{k,j}=\ln\left(\max\left(10^{-6},q_{k,j}\right)\right)$
 
 其中 $q_{k,j}$ 是局部功率， $p_{k,j}$ 是对应的对数功率。下限 $10^{-6}$ 避免对零取对数。
 
