@@ -173,8 +173,8 @@ function overview(){
   ${files([['grid_design_r2.json','补充分析设计与修订'],['grid_check.json','参数选择与配对比较'],['grid_people.csv','逐人对照']])}</article>
   <article><h2>如何使用这份报告</h2>
   <div class="split"><div class="pill"><b>查看泛化与失败案例</b>用<a href="#model">模型详情</a>检查训练曲线和两类召回率，在<a href="#trial">逐试次对照</a>里筛选判错的试次。</div>
-  <div class="pill"><b>核对结论适用范围</b>用<a href="#effects">消融与对照</a>检查时窗和通道影响，用<a href="#verify">复现与核查</a>区分原方案和新划分。</div></div>
-  <p class="hint">全部数据在项目早期用过。本页面报告回顾性跨被试验证。连续双向滤波会利用窗口外的信息，结果不能直接代表实时系统性能。</p></article>`;
+  <div class="pill"><b>分清两种测试方法</b><a href="#effects">消融与对照</a>展示时间窗和电极的影响。<a href="#verify">复现与核查</a>分别列出固定 17 人测试和 109 人三轮五折的结果。</div></div>
+  <p class="hint">两次实验使用同一批受试者。双向滤波会用到时间窗以外的信号，这里的成绩只反映离线分类表现。</p></article>`;
 }
 
 function model(n){
@@ -309,15 +309,15 @@ function cost(){
 function verify(){
   const old=replay.overall;
   $('verify').innerHTML=`<article>
-  <h2>按原方案从 EDF 重新运行</h2>
-  <p>保留原方案的所有模型设置。初轮、五折开发、消融、92 人重训和 17 人历史复测均从原始文件重新运行。复测之前这些人的成绩已经公开于本地旧版报告，不能再作为新盲测。</p>
+  <h2>从原始 EDF 文件复核固定测试组的成绩</h2>
+  <p>我们保留各模型的训练设置，从原始脑电重新做了初次训练、五折验证和消融实验。最后用 92 人的数据重新训练，在同样的 17 人上复测。复测前已经知道这 17 人的成绩。</p>
   ${summary([['重新计算的预测文件',num(replay.recomputed_files)],['配对核查的预测行',num(replay.trials_checked)],['类别变化行',num(replay.label_changes)],['最大绝对分数差',replay.max_abs_score_delta.toExponential(2)]])}
-  ${table(['模型','原开发 BA','重做开发 BA','原 17 人 BA','复测 17 人 BA'],names.map(n=>[method(n),pc(old.v1_E1[n]),pc(old.replay_E1[n]),pc(old.v1_FINAL[n]),pc(old.replay_FINAL[n])]))}
-  <p class="hint">开发结果是原方案 92 人五折汇总。历史主模型为 Shallow。新验证覆盖全部 109 人，选参方式和训练人数也有变化，不能把两套分数直接相减后解释为模型提升。</p>
-  ${table(['原方案阶段','文件数','核对行','分类改变','分数改变','最大绝对分数差'],Object.entries(replay.group_checks).map(([k,r])=>[({pilot:'初轮',FINAL:'历史复测'})[k]||k,r.files,num(r.rows),r.labels_changed,num(r.scores_changed),r.max_abs_score_delta.toExponential(3)]))}
-  <p>检查 ${replay.inner_fits} 份原方案训练记录，身份或最佳轮次变化 ${replay.identity_or_best_epoch_changes.length} 份。${replay.candidate_choices} 份候选选择中有 ${replay.changed_candidate_paths.length} 份改变。历史终端配置${replay.same_final_model_specs?'一致':'有变化'}。</p>
-  ${files([['replay.json','历史复现核查'],['replay_pairs.csv','每个文件的配对差异']])}</article>
-  <article><h2>重复跨被试验证的核查范围</h2>
+  ${table(['模型','92 人五折 BA','复核五折 BA','17 人测试 BA','17 人复测 BA'],names.map(n=>[method(n),pc(old.v1_E1[n]),pc(old.replay_E1[n]),pc(old.v1_FINAL[n]),pc(old.replay_FINAL[n])]))}
+  <p class="hint">固定测试组实验在测试前选定 Shallow 为主模型。三轮五折中，109 人每轮都参加一次测试。两次实验的训练人数和选参方式也有差别，分数变化不能单独归因于模型。</p>
+  ${table(['实验阶段','文件数','核对行','分类改变','分数改变','最大绝对分数差'],Object.entries(replay.group_checks).map(([k,r])=>[({pilot:'初轮',FINAL:'17 人复测'})[k]||k,r.files,num(r.rows),r.labels_changed,num(r.scores_changed),r.max_abs_score_delta.toExponential(3)]))}
+  <p>检查 ${replay.inner_fits} 份训练记录，其中记录标识或最佳轮次有变化的共 ${replay.identity_or_best_epoch_changes.length} 份。${replay.candidate_choices} 份候选选择中有 ${replay.changed_candidate_paths.length} 份改变。两次测试的最终模型配置${replay.same_final_model_specs?'一致':'有变化'}。</p>
+  ${files([['replay.json','固定测试组复核记录'],['replay_pairs.csv','每个文件的配对差异']])}</article>
+  <article><h2>109 人三轮五折的复核结果</h2>
   ${summary([['外层评价',num(audit.evaluations)],['外层重新拟合',num(audit.refits)],['内层候选训练',num(audit.inner_candidate_fits)],['外层预测行',num(audit.outer_trial_predictions)]])}
   <p>每人所有试次和轮次同组。每个外层折留出 21 人或 22 人，用其余人做三折内层选择，选好参数后在 87 人或 88 人上从头训练。外评数据不参与早停和选参。</p>
   <p>原始数据含 327 份 EDF，来自 R04、R08、R12。剔除一个不足 3 秒的试次，保留左手 2,479 次、右手 2,438 次。两种原生采样率统一到 160 Hz。基线为 64 通道、提示后 0 至 3 秒、4–40 Hz 连续双向滤波。</p>

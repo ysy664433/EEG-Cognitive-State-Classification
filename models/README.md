@@ -1,18 +1,18 @@
 # EEG 十模型统一接口
 
-## 三个核心模型
+## 三个主模型
 
-| 核心模型 | 命令用名 | 候选配置 | 逐人平均 BA | 逐人宏 F1 |
+| 主模型 | 命令用名 | 候选配置 | 逐人平均 BA | 逐人宏 F1 |
 |---|---|---|---:|---:|
 | [FBCSP + SVM](core_fbcsp_svm/README.md) | `fbcsp_svm` | [120 组](core_fbcsp_svm/config.yaml) | 66.46% | 63.68% |
 | [ShallowFBCSPNet](core_shallow/README.md) | `shallow` | [4 组](core_shallow/config.yaml) | **77.62%** | **76.41%** |
 | [EEGNet](core_eegnet/README.md) | `eegnet` | [4 组](core_eegnet/config.yaml) | 76.45% | 74.95% |
 
-目录名以 `core_` 开头的三个模型是本次汇报的重点。FBCSP 分频带拟合空间滤波器，两个神经网络使用 Braindecode 1.2.0。用 `core` 可一起运行这三个模型。[查看核心模型结果和逐折选参](../results/course_three/README.md)
+FBCSP 在每个频带分别学习空间滤波器。ShallowFBCSPNet 和 EEGNet 使用 Braindecode 1.2.0。三个主模型的目录都以 `core_` 开头，命令中用 `core` 可一起运行。[查看主模型结果和逐折选参](../results/course_three/README.md)
 
-## 七个对照模型
+## 七个参考模型
 
-| 对照模型 | 命令用名 | 逐人平均 BA | 逐人宏 F1 |
+| 参考模型 | 命令用名 | 逐人平均 BA | 逐人宏 F1 |
 |---|---|---:|---:|
 | [CNN-LSTM](cnn_lstm/README.md) | `cnn_lstm` | 77.45% | 76.57% |
 | [CNN](cnn/README.md) | `cnn` | 68.04% | 64.93% |
@@ -22,7 +22,7 @@
 | [随机森林](random_forest/README.md) | `random_forest` | 53.69% | 50.93% |
 | [KNN](knn/README.md) | `knn` | 50.59% | 49.20% |
 
-两张表采用相同的 109 人分组，外层五折重复三次，内层三折选参。三个核心模型重新训练，七个对照由 [V2 保存的折外预测](../extended_experiments/README.md)复算。V2 的宽带 CSP 和两套自写网络只保留在历史资料中。
+[十模型横向对比](../results/analysis/comparison/README.md)按平均平衡准确率排名。七个参考模型中，CNN-LSTM 得分最高（77.45%），比 ShallowFBCSPNet 低 0.17 个百分点。
 
 ## 每个文件看什么
 
@@ -58,7 +58,9 @@ python data/split.py
 
 ## 已有权重时怎样运行
 
-只使用可信来源的权重包。将核心模型权重解压到仓库根目录后，先运行默认折。第一条测试三个模型，第二条用 ShallowFBCSPNet 预测一位受试者，第三条核对三个模型的全部 105 份权重。
+下载[主实验的 330 份权重](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330)，核对 `SHA256SUMS.txt`，按 `model_index.csv` 确认路径。把压缩包中的 `models/` 放到仓库根目录，先备份同名文件。只使用可信来源的权重。
+
+以下三条命令分别测试默认折、查看一人的预测、测试三个主模型的全部 105 份权重。
 
 ```bash
 python -m models test core
@@ -66,11 +68,11 @@ python -m models predict shallow S004
 python -m models test core --fold all --seed all
 ```
 
-默认折为第一轮第一折 `r1f1`，默认种子为 113。单折的 `test` 按人平均 BA，其余指标按本折试次计算。上表先在每人内部平均所有重复和种子，再对 109 人等权平均。预测示例只演示输入，完整评估请用 `test`。
+默认使用第一轮第一折 `r1f1` 和种子 113。单折的 `test` 按人平均 BA，其余指标按本折试次计算。主实验先在每人内部平均所有重复和种子，再对 109 人等权平均。[实际预测示例](../results/analysis/example.md) · [汇总与权重复核](../results/analysis/method.md)
 
 ## 如何从头训练
 
-下面的命令分别训练单个核心模型、全部核心模型和全体十个模型，按需选择。训练会覆盖相同目录、折号和种子的权重。重训后要重新运行 `test`。两个核心网络默认搜索 100 轮，可用 `--epochs` 修改上限。
+下面三条命令分别训练一个主模型、三个主模型和全部十个模型。训练会覆盖相同目录、折号和种子的权重。重训后要重新运行 `test`。Shallow 和 EEGNet 默认搜索 100 轮，可用 `--epochs` 修改上限。
 
 ```bash
 python -m models train shallow
@@ -78,8 +80,8 @@ python -m models train core --fold all --seed all
 python -m models train all --fold all --seed all
 ```
 
-- `core` 选择三个核心模型，兼容别名 `course`。旧版宽带 CSP 的 `csp_svm` 已换为 `fbcsp_svm`。
-- `all` 或省略模型名选择全部十个模型。测试全部十个模型还需要七个对照各自的权重。
+- `core` 选择三个主模型，兼容别名 `course`。运行分频带的 FBCSP + SVM 用 `fbcsp_svm`。`csp_svm` 指此前的宽带 CSP + SVM。
+- `all` 或省略模型名选择全部十个模型。使用完整主实验权重包时，`python -m models test all --fold all --seed all` 可核对全部 330 份权重。
 - `--fold all` 遍历 15 个外层折。`--seed all` 对神经网络和随机森林使用 113、227、349，其他模型只用 113。
 
 ## 模型目录与 Python 接口
@@ -99,9 +101,9 @@ metrics = test("shallow", key="r1f1", seed=113)
 labels, scores = predict("shallow", "S004")
 ```
 
-- `train` 在内层三折选择配置，随后在整个外层训练池重新拟合。权重保存在各自目录的 `weights/<折>/s<种子>/`。网络保存 model.pt，传统方法保存 model.joblib。核心模型只读取新目录里的对应权重。
+- `train` 在内层三折选择配置，随后在整个外层训练池重新拟合。权重保存在各自目录的 `weights/<折>/s<种子>/`。网络保存 model.pt，传统方法保存 model.joblib。三个主模型从各自的 `core_` 目录读取权重。
 - `test` 按权重记录的外层测试名单计算指标，写入 `outputs/<折>/s<种子>/metrics.json` 和同目录的 predictions.npz。更换分组后需重新训练。
 - `predict` 接受受试者编号或 NPZ 文件，Python 接口也接受形状为 (64, 480) 或 (N, 64, 480) 的数组。输入单位为微伏，采样率 160 Hz，已做 4–40 Hz 带通滤波。提供 channels 时会按训练顺序重排电极。
-- 标签 0 表示左手，1 表示右手。SVM 输出右手决策值，阈值为 0。两个核心网络输出右手概率，阈值为 0.5。
+- 标签 0 表示左手，1 表示右手。SVM 输出右手决策值，阈值为 0。Shallow 和 EEGNet 输出右手概率，阈值为 0.5。
 
 [综合实验](../experiments/README.md) · [数据说明](../data/README.md) · [返回首页](../README.md)

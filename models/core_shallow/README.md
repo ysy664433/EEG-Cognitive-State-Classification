@@ -1,6 +1,6 @@
-# ShallowFBCSPNet · 核心模型
+# ShallowFBCSPNet · 主模型
 
-[文件说明](../README.md#每个文件看什么) · [模型代码](model.py) · [候选参数](config.yaml) · [训练](train.py) · [测试](test.py) · [预测](predict.py) · [核心模型对比](../../results/course_three/README.md)
+[文件说明](../README.md#每个文件看什么) · [模型代码](model.py) · [候选参数](config.yaml) · [训练](train.py) · [测试](test.py) · [预测](predict.py) · [主模型对比](../../results/course_three/README.md)
 
 ## 模型原理
 

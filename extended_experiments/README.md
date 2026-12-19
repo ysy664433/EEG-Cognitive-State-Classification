@@ -1,18 +1,18 @@
-# 左右手运动想象 EEG 分类：十种方法的跨被试比较
+# 左右手运动想象分类的十模型实验记录
 
 [结果解读](reports/v2/READOUT.md) · [汇总 CSV](reports/v2/model_comparison.csv) · [逐折指标](reports/v2/outer_metrics.csv) · [实验设计](rebuild/PROTOCOL.md) · [复核与重跑](rebuild/README.md) · [数据和引用](NOTICE.md)
 
 如果训练时没有见过某位被试，模型还能分清左手和右手提示吗？我们在 EEGMMIDB 的 **109 名被试、4,917 个试次**上比较了五种传统方法和五种神经网络。CNN-LSTM 和 Shallow 的平均平衡准确率都约为 77%，两者的差距不足以支持稳定排名。
 
-本目录保存的是**十模型 V2 扩展实验**，不替代小组的 FBCSP + SVM、ShallowFBCSPNet、EEGNet 三模型主实验。两组使用同一公开数据源，但训练人数、模型实现和选模规则不同，不能把两张表拼成一张排行榜。
+本目录保留了最初十个模型的训练和测试结果。项目首页的十模型对比沿用了其中七个模型的测试集预测。FBCSP + SVM、ShallowFBCSPNet 和 EEGNet 使用相同的受试者划分重新训练，具体实现见下文。
 
 ![十种方法的逐人平衡准确率、95% 描述区间与个体差异](reports/v2/overview.png)
 
 ## 怎么查看
 
-- **在 GitHub 上**：点击下表模型名看结构图，点击“诊断”看混淆矩阵、ROC 和 PR 曲线。各模型的图展示第一次五折、固定种子 113 的结果，不是主表的多次平均。
-- **离线交互**：下载并解压整个目录，双击 [reports/v2/index.html](reports/v2/index.html)。可逐条查看 4,917 个试次及十种方法的已存预测。页面不联网、不加载权重，也不接收新的脑电信号。不要只下载 HTML。
-- **独立复核**：在本目录运行 `python -B verify.py`（Python 3.11 或以上，仅标准库）。无需 EDF、GPU 或训练环境。重跑训练另见[复现说明](rebuild/README.md)。
+- **模型结构与诊断**　点击模型名称查看结构图，点击“诊断”查看混淆矩阵、ROC 和 PR 曲线。各模型的图采用第一轮五折、训练种子 113 的结果。下表汇总三轮五折。
+- **逐试次查看**　下载并解压整个目录，在浏览器中打开[离线交互报告](reports/v2/index.html)，可查看 4,917 个试次及十个模型的预测。页面使用存档记录，不加载权重或接收新信号。
+- **复核结果**　当前目录只保留报告、配置和说明。校验和训练脚本在[完整实验归档](https://github.com/ysy664433/EEG-Cognitive-State-Classification/tree/ef56622fe919017e59fb1ae64cc70f471ae50c04/extended_experiments)中，运行方法见[复核说明](rebuild/README.md)。
 
 ## 主结果
 
@@ -42,18 +42,21 @@
 1. 使用 R04、R08、R12 的左右手运动想象提示，左为 0、右为 1。统一到 160 Hz，4–40 Hz 连续双向滤波，主输入为提示起 3 秒的 64 通道信号。原始任务中一条不足 3 秒的记录不计入。
 2. **按人分组**：三次独立打乱被试名单（`61031 / 61033 / 61051`），每次做五折。每折保留 21 或 22 人用于外层测试，剩余 87 或 88 人内部再做三折选参。同一人的所有试次始终同组。每人每次划分恰好外测一次。
 3. **训练和选模**：只在相应训练组拟合标准化、空间滤波器及分类器。内层验证选择超参数与轮次后，用全部外层训练人群从头拟合。神经网络和随机森林用 `113 / 227 / 349` 三个训练种子，确定性方法每折拟合一次。没有按测试分数挑种子。
-4. **统计范围**：主表有 330 次外层评价。多数消融仅使用第一次五折；加上对照共 1,830 次评价，其中 600 次是复用已训练模型的扰动测试，并非 1,830 次独立训练。历史上使用过这些数据，所有分数都是回顾性评价，不是新招募人群的盲测。
+4. **统计范围**　主表包含 330 次外层评价。多数消融只使用第一轮五折。加上其他对照共 1,830 次评价，其中 600 次使用已训练的模型测试输入扰动。
 
 [划分与候选](reports/v2/design.json) · [选参记录](reports/v2/selections.csv) · [各次重拟合](reports/v2/refits.csv) · [逐人结果](reports/v2/subject_scores.csv) · [重复与种子](reports/v2/repeats.csv) · [成本记录](reports/v2/latency.csv)
 
-## 和其他实验的关系
+## 为什么有些模型的分数与项目首页不同？
 
 | 实验 | 训练与评价 | 适合回答的问题 |
 |---|---|---|
-| [十模型 V1 历史表](reports/final_v1/comparison.csv) | 92 人开发后重训，在固定 17 人上评价 | 旧版在固定测试组的表现 |
-| **十模型 V2（本目录主表）** | 109 人，三次外层五折，每折内层三折选参 | 变更训练、测试人群时，十种方法的表现和个体差异 |
-| 小组三模型 | 主实验固定 76 人训练、16 人验证、17 人复测；另一次按人五折 | 在小组规定的三条建模路线下进行比较 |
+| [十模型固定测试组](reports/final_v1/comparison.csv) | 92 人用于开发和重训，17 人用于测试 | 固定测试组上各模型的成绩 |
+| **十模型三轮五折（上表）** | 109 人按人分组，外层五折重复三次，内层三折选参 | 更换训练组和测试组后，各模型的表现和个体差异 |
+| 三模型早期实验 | 76 人训练、16 人验证、17 人测试，另做过一次按人五折 | 固定测试组和单轮五折的成绩 |
+| 项目首页的三个主模型 | 和上表使用相同的 109 人、4,917 个试次及三轮五折划分 | 三个主模型的平均成绩，以及改变时间窗、电极或频带的影响 |
 
-旧版 CSP-SVM 只在宽带上学一组空间投影；频带 SVM 用各通道频带功率，二者都不是逐带学习空间投影的 FBCSP。V2 的 Shallow 和 EEGNet 使用本项目的 PyTorch 实现，不是直接调用 Braindecode。见[基础结构](experiments/models.py)、[正式候选与实现](experiments/study_models.py)和[方法出处](NOTICE.md)。
+上表中的 CSP-SVM 在整个频带内学习一组空间投影，频带 SVM 使用各通道的频带功率。项目首页的 FBCSP + SVM 在每个子频带分别学习空间投影。上表中的 Shallow 和 EEGNet 由我们用 PyTorch 实现，项目首页的两个网络使用 Braindecode。两张表保留了各自训练得到的分数。
 
-`reports/v2/` 保存原始发布结果；`rebuild/` 包含嵌套交叉验证、拟合、统计和复核代码；`experiments/` 与 `configs/` 保留方法定义和历史流程。原始脑电、训练缓存和模型权重均不随仓库分发。
+[网络和传统模型的定义](https://github.com/ysy664433/EEG-Cognitive-State-Classification/blob/ef56622fe919017e59fb1ae64cc70f471ae50c04/extended_experiments/experiments/models.py) · [候选参数和训练实现](https://github.com/ysy664433/EEG-Cognitive-State-Classification/blob/ef56622fe919017e59fb1ae64cc70f471ae50c04/extended_experiments/experiments/study_models.py) · [方法出处](NOTICE.md)
+
+本目录保留[逐折指标](reports/v2/outer_metrics.csv)、[选参记录](reports/v2/selections.csv)和[实验设置](rebuild/PROTOCOL.md)。原始脑电、训练缓存和权重另行存放。
