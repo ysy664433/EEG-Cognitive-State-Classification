@@ -22,7 +22,7 @@ FBCSP 在每个频带分别学习空间滤波器。ShallowFBCSPNet 和 EEGNet �
 | [随机森林](random_forest/README.md) | `random_forest` | 53.69% | 50.93% |
 | [KNN](knn/README.md) | `knn` | 50.59% | 49.20% |
 
-[十模型横向对比](../results/analysis/comparison/README.md)中，三个主模型重新训练并测试，七个参考模型沿用[此前十模型实验](../extended_experiments/README.md)保存的测试集预测。每一折的训练组和测试组在十个模型间保持一致。
+[十模型横向对比](../results/analysis/comparison/README.md)按平均平衡准确率排名。七个参考模型中，CNN-LSTM 得分最高（77.45%），比 ShallowFBCSPNet 低 0.17 个百分点。
 
 ## 每个文件看什么
 
