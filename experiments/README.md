@@ -1,6 +1,12 @@
 # 综合实验
 
-本目录的脚本一次分析一折、一个种子。查看已完成的[三主模型五折消融与频带屏蔽](../results/analysis/supplement.md)或[三轮主实验](../results/analysis/README.md)。这里的 `bands/` 脚本研究传统模型的频带特征，和三主模型测试时屏蔽信号频带的做法不同。
+## 三个主模型的五折补充实验
+
+[ablations/](ablations/README.md) 用第一轮五折比较时间窗、电极组合和频带。时间窗和电极改变后重新训练，频带屏蔽只改变测试信号。运行 `python -m experiments.ablations plan all` 可先查看任务数量。[查看 33 组对照结果](../results/analysis/supplement.md)
+
+## 单折实验
+
+下面四项一次分析一折、一个种子。`bands/` 删除传统模型的频带功率特征，三个主模型的信号屏蔽实验请用上面的 `ablations/`。
 
 从仓库根目录运行。分类性能、跨被试泛化和信号鲁棒性实验的 `config.yaml` 可以用 `models: core` 选择三个主模型，用 `models: all` 选择全部十个模型，也可填写列表，如 `[eegnet, cnn]`。频带消融仅适用于 `band_svm`、`random_forest` 和 `knn`。
 
@@ -15,4 +21,4 @@
 
 同一配置再次运行会覆盖之前的结果。`delta` 等于改变条件后的 BA 减去基线 BA。修改配置后，先重新生成结果，再绘图。
 
-本目录每次分析一折、一个种子。[此前十模型实验](../extended_experiments/README.md)的主表汇总三轮五折。复算该表请使用[对应的训练和复核程序](../extended_experiments/rebuild/README.md)。
+查看[三轮主实验](../results/analysis/README.md)。[此前十模型实验](../extended_experiments/README.md)的主表汇总三轮五折。复算该表请使用[对应的训练和复核程序](../extended_experiments/rebuild/README.md)。
