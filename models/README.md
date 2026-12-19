@@ -22,7 +22,7 @@
 | [随机森林](random_forest/README.md) | `random_forest` | 53.69% | 50.93% |
 | [KNN](knn/README.md) | `knn` | 50.59% | 49.20% |
 
-两张表采用相同的 109 人分组，外层五折重复三次，内层三折选参。三个核心模型重新训练，七个对照由 [V2 保存的折外预测](../extended_experiments/README.md)复算。V2 的宽带 CSP 和两套自写网络只保留在历史资料中。
+[十模型横向对比](../results/analysis/comparison/README.md)采用相同的 109 人分组。三个主模型按课程方案重新训练，七个参考模型使用 [V2 保存的折外预测](../extended_experiments/README.md)。
 
 ## 每个文件看什么
 
@@ -58,7 +58,9 @@ python data/split.py
 
 ## 已有权重时怎样运行
 
-只使用可信来源的权重包。将核心模型权重解压到仓库根目录后，先运行默认折。第一条测试三个模型，第二条用 ShallowFBCSPNet 预测一位受试者，第三条核对三个模型的全部 105 份权重。
+下载[主实验的 330 份权重](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330)，核对 `SHA256SUMS.txt`，按 `model_index.csv` 确认路径。把压缩包中的 `models/` 放到仓库根目录，先备份同名文件。只使用可信来源的权重。
+
+以下三条命令分别测试默认折、查看一人的预测、测试三个主模型的全部 105 份权重。
 
 ```bash
 python -m models test core
@@ -66,7 +68,7 @@ python -m models predict shallow S004
 python -m models test core --fold all --seed all
 ```
 
-默认折为第一轮第一折 `r1f1`，默认种子为 113。单折的 `test` 按人平均 BA，其余指标按本折试次计算。上表先在每人内部平均所有重复和种子，再对 109 人等权平均。预测示例只演示输入，完整评估请用 `test`。
+默认使用第一轮第一折 `r1f1` 和种子 113。单折的 `test` 按人平均 BA，其余指标按本折试次计算。主实验先在每人内部平均所有重复和种子，再对 109 人等权平均。[实际预测示例](../results/analysis/example.md) · [汇总与权重复核](../results/analysis/method.md)
 
 ## 如何从头训练
 
@@ -79,7 +81,7 @@ python -m models train all --fold all --seed all
 ```
 
 - `core` 选择三个核心模型，兼容别名 `course`。旧版宽带 CSP 的 `csp_svm` 已换为 `fbcsp_svm`。
-- `all` 或省略模型名选择全部十个模型。测试全部十个模型还需要七个对照各自的权重。
+- `all` 或省略模型名选择全部十个模型。使用完整主实验权重包时，`python -m models test all --fold all --seed all` 可核对全部 330 份权重。
 - `--fold all` 遍历 15 个外层折。`--seed all` 对神经网络和随机森林使用 113、227、349，其他模型只用 113。
 
 ## 模型目录与 Python 接口

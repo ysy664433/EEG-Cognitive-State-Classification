@@ -2,6 +2,8 @@
 
 [FBCSP + SVM](../../models/core_fbcsp_svm/README.md) · [ShallowFBCSPNet](../../models/core_shallow/README.md) · [EEGNet](../../models/core_eegnet/README.md) · [统一运行方法](../../models/README.md)
 
+[三主模型消融](../analysis/supplement.md) · [逐人成绩与计算开销](../analysis/method.md) · [十模型横向对比](../analysis/comparison/README.md)
+
 `results/course_three/` 保存三个核心模型的实验设置、每折选参记录和测试成绩。只看结论可直接读下表。追踪一次训练可跳到[文件说明](#每个文件看什么)或[第一折选参示例](#第一轮第一折的选参示例)。
 
 在 109 名受试者中，ShallowFBCSPNet 的平均平衡准确率（BA）最高。与 EEGNet 逐人比较，68 人在 ShallowFBCSPNet 上得分更高，1 人持平，40 人更低。两者平均相差 1.17 个百分点，差值的 95% 描述区间为 0.25 至 2.10 个百分点。
@@ -53,7 +55,7 @@
 | ShallowFBCSPNet | Braindecode 1.2.0。两套时间卷积与池化参数，各试两个学习率 | 15 折均选时间核长 16、池化长度 48、步长 10。入选轮数中位数为 76 |
 | EEGNet | Braindecode 1.2.0。时间核长 40 或 80，各试两个学习率 | 15 折均选核长 40。入选轮数中位数为 89 |
 
-本表来自独立的课程训练程序。统一接口使用 `fbcsp_svm`、`shallow`、`eegnet`，可用 `core` 一起调用。目录名都带有 `core_` 前缀。Shallow 的 `window` 按时间核长、池化长度、池化步长排列。七个对照的分数来自相同划分下的 V2 折外预测，见[十个模型的汇总](../../models/README.md)。历史报告中的宽带 CSP 和两套自写网络不计入本次十模型汇总。
+本表来自独立的课程训练程序。统一接口使用 `fbcsp_svm`、`shallow`、`eegnet`，可用 `core` 一起调用。目录名都带有 `core_` 前缀。Shallow 的 `window` 按时间核长、池化长度、池化步长排列。
 
 ## 怎样复核平均值
 

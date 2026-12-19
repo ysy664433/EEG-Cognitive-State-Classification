@@ -1,8 +1,10 @@
 # EEG Cognitive State Classification
 
+[实验结果](results/analysis/README.md) · [三主模型消融](results/analysis/supplement.md) · [十模型横向比较](results/analysis/comparison/README.md) · [主实验权重](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330)
+
 ## 三个核心模型的跨被试表现
 
-换一组训练时没见过的人，模型还能分清左手和右手运动想象吗？我们用 EEGMMIDB 的 109 名受试者、4,917 个试次比较三个核心模型和七个对照。每次把一组完整的受试者留作测试，外层五折重复三次，内层三折选参。每个人在总分中权重相同。
+换一个训练时没见过的人，模型还能分清左手和右手运动想象吗？我们用 EEGMMIDB 的 109 名受试者、4,917 个试次做分类。每折留出一组受试者测试，另外四组用于训练和选参。外层五折重复三次，内层三折选参。每个人的平衡准确率（BA）是左右手召回率的平均值，最后对 109 人等权平均。
 
 | 核心模型 | 提取特征的方法 | 逐人平均 BA | 逐人宏 F1 |
 |---|---|---:|---:|
@@ -10,9 +12,17 @@
 | [ShallowFBCSPNet](models/core_shallow/README.md) | 时间和空间卷积后估计局部功率 | **77.62%** | **76.41%** |
 | [EEGNet](models/core_eegnet/README.md) | 深度空间卷积和可分离卷积 | 76.45% | 74.95% |
 
-ShallowFBCSPNet 的平均平衡准确率（BA）比 EEGNet 高 1.17 个百分点。七项历史对照中，CNN-LSTM 的平均 BA 为 77.45%，和 ShallowFBCSPNet 相差 0.17 个百分点，暂不能认为其中一个稳定领先。
+ShallowFBCSPNet 的平均 BA 比 EEGNet 高 1.17 个百分点，比 FBCSP + SVM 高 11.16 个百分点。逐人比较两个网络，68 人用 ShallowFBCSPNet 时得分更高，40 人用 EEGNet 时更高，1 人持平。
 
-[核心模型结果和逐折数据](results/course_three/README.md) · [七个对照与运行方法](models/README.md) · [V2 历史报告](extended_experiments/README.md)
+## 输入变化会怎样影响分类？
+
+主实验截取提示后 0 到 3 秒。我们在第一轮五折中把时间窗后移一秒，三个模型的 BA 都降到 60% 左右。ShallowFBCSPNet 和 FBCSP + SVM 的差距从 11.57 个百分点缩小到 0.63 个百分点。下图的基准是第一轮五折，上表是三轮平均。
+
+[![时间窗变化、电极删减和频带屏蔽对三个主模型的影响](results/analysis/figures/02-ablation-map.png)](results/analysis/supplement.md)
+
+更换时间窗和电极后重新训练。屏蔽频带时保持权重不变，只改变测试信号。单独比较提示后的前两秒，三个模型都在第一秒得分更高。视觉提示和运动准备也可能影响这一秒的信号。
+
+[消融与频带敏感性](results/analysis/supplement.md) · [逐折数据](results/course_three/README.md) · [参数与计算开销](results/analysis/method.md) · [同一试次的三种判断](results/analysis/example.md)
 
 ## 从哪里开始看
 
@@ -26,7 +36,8 @@ ShallowFBCSPNet 的平均平衡准确率（BA）比 EEGNet 高 1.17 个百分点
 |---|---|
 | [data](data/README.md) | 下载、预处理、按被试生成嵌套交叉验证划分 |
 | [models](models/README.md) | 三个核心模型和七个对照，共用训练、测试和预测接口 |
-| [results/course_three](results/course_three/README.md) | 核心模型的汇总图、选参记录和逐折指标 |
+| [results/course_three](results/course_three/README.md) | 三个主模型的汇总图、选参记录和逐折指标 |
+| [results/analysis](results/analysis/README.md) | 时间窗、电极和频带实验，逐人结果及十模型横向对比附录 |
 | [experiments](experiments/README.md) | 性能对比、跨被试泛化、信号鲁棒性和频带消融 |
 | [extended_experiments](extended_experiments/README.md) | 原 V2 报告、图表和复现说明 |
 
@@ -41,7 +52,9 @@ python -m models test core
 python -m models predict shallow S004
 ```
 
-没有权重时，可以先用 `python -m models train core` 训练默认折。指定 `all` 或省略模型名会运行全部十个模型。核心模型权重包只包含这三个模型，七个对照需要各自的权重。详见[模型目录与命令](models/README.md)。
+[主实验权重包](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330)包含三个主模型的 105 份权重和七个参考模型的 225 份权重。运行 `python -m models test core --fold all --seed all` 可测试三个主模型的全部外层权重。单折结果和三轮平均的区别见[汇总方法](results/analysis/method.md)。
+
+从头训练默认折用 `python -m models train core`，会覆盖同名权重。详见[模型目录与命令](models/README.md)。
 
 <details>
 <summary>早期三模型项目方案（历史记录，路径和命令已过时）</summary>
