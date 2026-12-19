@@ -92,7 +92,7 @@ def folds():
 
 
 def model_dir(name):
-    """核心模型的文件夹用 core_ 标记，命令和实验配置仍用简短名称。"""
+    """主模型的文件夹用 core_ 标记，命令和实验配置仍用简短名称。"""
     if name not in ALL_MODELS:
         raise ValueError(f"未知模型 {name}，可用名称为 {', '.join(ALL_MODELS)}")
     return f"core_{name}" if name in CORE_MODELS else name
@@ -112,7 +112,7 @@ def classical(name, params, seed):
 
 
 def neural(name, channels, times, params):
-    # 两个核心网络保留 Braindecode 自身的参数初始化。
+    # Shallow 和 EEGNet 保留 Braindecode 自身的参数初始化。
     return import_module(f"{__package__}.{model_dir(name)}.model").build(channels, times, params)
 
 
@@ -137,7 +137,7 @@ def fit_net(name, params, seed, x, y, epochs, val=None):
     optimizer = torch.optim.AdamW(net.parameters(), lr=params["lr"], weight_decay=DECAY)
     targets = torch.as_tensor(y, dtype=torch.long, device=DEVICE)
     if name in CORE_MODELS:
-        # 与课程实验相同，在训练设备上按 float32 计算类别权重。
+        # 在训练设备上按 float32 计算类别权重。
         weights = len(y) / (2 * torch.bincount(targets, minlength=2).float())
     else:
         weights = torch.tensor(len(y) / (2 * np.bincount(y)), dtype=torch.float32, device=DEVICE)
@@ -218,12 +218,12 @@ def train(name, key="r1f1", seed=113, epochs=EPOCHS):
 
 def _load(name, path):
     filename = "model.pt" if name in NEURAL else "model.joblib"
-    # 旧 runs 下同名手写网络的结构与核心模型不兼容。
+    # runs 下的同名手写网络与 Braindecode 网络结构不同，权重不能混用。
     if name not in CORE_MODELS and not (path / filename).exists():
         path = ROOT / "runs" / name / path.parent.name / path.name
     if name in CORE_MODELS and not (path / filename).is_file():
         expected = (path / filename).relative_to(ROOT.parent)
-        raise FileNotFoundError(f"缺少核心模型权重 {expected}，请解压配套权重或先训练对应折和种子。")
+        raise FileNotFoundError(f"缺少主模型权重 {expected}，请解压配套权重或先训练对应折和种子。")
     if name in NEURAL:
         return torch.load(path / "model.pt", map_location="cpu", weights_only=True)
     return joblib.load(path / "model.joblib")

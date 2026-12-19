@@ -2,11 +2,11 @@
 
 [实验结果](results/analysis/README.md) · [三主模型消融](results/analysis/supplement.md) · [十模型横向比较](results/analysis/comparison/README.md) · [主实验权重](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330)
 
-## 三个核心模型的跨被试表现
+## 三个主模型的跨被试表现
 
 换一个训练时没见过的人，模型还能分清左手和右手运动想象吗？我们用 EEGMMIDB 的 109 名受试者、4,917 个试次做分类。每折留出一组受试者测试，另外四组用于训练和选参。外层五折重复三次，内层三折选参。每个人的平衡准确率（BA）是左右手召回率的平均值，最后对 109 人等权平均。
 
-| 核心模型 | 提取特征的方法 | 逐人平均 BA | 逐人宏 F1 |
+| 主模型 | 提取特征的方法 | 逐人平均 BA | 逐人宏 F1 |
 |---|---|---:|---:|
 | [FBCSP + SVM](models/core_fbcsp_svm/README.md) | 分频带学习空间滤波器，再用 SVM 分类 | 66.46% | 63.68% |
 | [ShallowFBCSPNet](models/core_shallow/README.md) | 时间和空间卷积后估计局部功率 | **77.62%** | **76.41%** |
@@ -26,7 +26,7 @@ ShallowFBCSPNet 的平均 BA 比 EEGNet 高 1.17 个百分点，比 FBCSP + SVM 
 
 ## 从哪里开始看
 
-- **准备汇报**　点击上表的模型名，查看原理、公式和计算示例。三种方法在同一批人上的表现见[逐人对比图](results/course_three/main.png)。
+- **模型原理**　上表中的模型名称链接到公式和计算示例。三种方法在同一批人上的表现见[逐人对比图](results/course_three/main.png)。
 - **查参数和成绩**　先看[结果文件说明](results/course_three/README.md#每个文件看什么)。[Shallow 第一折示例](results/course_three/README.md#第一轮第一折的选参示例)演示怎样从 4 组候选找到入选参数、测试分数和总成绩。
 - **读代码或复现**　[模型文件说明](models/README.md#每个文件看什么)列出模型结构、参数配置和运行入口。[数据说明](data/README.md)介绍试次预处理和人员划分。
 
@@ -35,17 +35,17 @@ ShallowFBCSPNet 的平均 BA 比 EEGNet 高 1.17 个百分点，比 FBCSP + SVM 
 | 目录 | 内容 |
 |---|---|
 | [data](data/README.md) | 下载、预处理、按被试生成嵌套交叉验证划分 |
-| [models](models/README.md) | 三个核心模型和七个对照，共用训练、测试和预测接口 |
+| [models](models/README.md) | 三个主模型和七个参考模型的训练、测试和预测接口 |
 | [results/course_three](results/course_three/README.md) | 三个主模型的汇总图、选参记录和逐折指标 |
 | [results/analysis](results/analysis/README.md) | 时间窗、电极和频带实验，逐人结果及十模型横向对比附录 |
 | [experiments](experiments/README.md) | 性能对比、跨被试泛化、信号鲁棒性和频带消融 |
-| [extended_experiments](extended_experiments/README.md) | 原 V2 报告、图表和复现说明 |
+| [extended_experiments](extended_experiments/README.md) | 此前十模型实验的图表、逐折成绩和复核方法 |
 
-## 运行核心模型
+## 运行主模型
 
 在仓库根目录运行 `python -m pip install -r requirements-course.txt` 安装实验所用依赖。从零准备数据时，依次执行 `python data/download.py`、`python data/preprocess.py`、`python data/split.py`。
 
-准备好预处理数据、划分和配套权重后，可以一次测试三个核心模型，也可以单独运行 ShallowFBCSPNet。默认使用第一轮第一折、种子 113。
+准备好预处理数据、划分和配套权重后，可以一次测试三个主模型，也可以单独运行 ShallowFBCSPNet。默认使用第一轮第一折、种子 113。
 
 ```bash
 python -m models test core

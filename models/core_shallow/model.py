@@ -1,4 +1,4 @@
-"""课程主模型 ShallowFBCSPNet，使用 Braindecode 1.2.0 的原生初始化。"""
+"""ShallowFBCSPNet，使用 Braindecode 1.2.0 的原生初始化。"""
 from braindecode.models import ShallowFBCSPNet
 
 

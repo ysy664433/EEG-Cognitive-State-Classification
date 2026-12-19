@@ -99,7 +99,7 @@ python data/split.py
 
 ### 当前划分
 
-`split.py` 按受试者生成三轮外层五折，每个外层训练池再分三折选参。名单保存在 `data/splits/eegmmidb/binary/nested_cv.json`。109 人时，每折用 87 或 88 人训练和选参，保留 22 或 21 人测试。详见[核心模型结果](../results/course_three/README.md)。
+`split.py` 按受试者生成三轮外层五折，每个外层训练池再分三折选参。名单保存在 `data/splits/eegmmidb/binary/nested_cv.json`。109 人时，每折用 87 或 88 人训练和选参，保留 22 或 21 人测试。详见[主模型结果](../results/course_three/README.md)。
 
 ### 早期固定划分（历史记录）
 

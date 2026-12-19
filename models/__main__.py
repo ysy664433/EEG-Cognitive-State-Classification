@@ -11,7 +11,7 @@ def main(argv=None):
     for action in ("train", "test", "predict"):
         cmd = commands.add_parser(action)
         cmd.add_argument("model", nargs="?", default="all", choices=(*ALL_MODELS, *groups),
-                         help="单个模型名、core（三个核心模型，兼容 course）或 all（全部十个模型，默认）")
+                         help="单个模型名、core（三个主模型，兼容 course）或 all（全部十个模型，默认）")
         if action == "predict":
             cmd.add_argument("input", help="被试编号或预处理后的 NPZ 路径")
         if action == "train":

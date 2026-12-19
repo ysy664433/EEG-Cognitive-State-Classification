@@ -1,4 +1,4 @@
-"""课程主模型 EEGNet，使用 Braindecode 1.2.0 的卷积和最大范数约束。"""
+"""EEGNet，使用 Braindecode 1.2.0 的卷积和最大范数约束。"""
 from braindecode.models import EEGNet
 
 

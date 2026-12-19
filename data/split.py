@@ -15,7 +15,7 @@ INFO_FIELDS = ("channels", "fs", "class_names", "bands")
 
 
 def partitions(subjects):
-    """沿用十模型 V2 主实验的被试顺序、折编号和随机种子。"""
+    """按编号排序受试者，再用固定种子生成三轮五折和各折的内层三折。"""
     people = np.array(sorted(subjects))
     for repeat, seed in enumerate(FOLD_SEEDS):
         outer = KFold(n_splits=5, shuffle=True, random_state=seed)
@@ -54,7 +54,7 @@ def main():
     if len(subjects) < 5:
         raise ValueError(f"嵌套划分至少需要 5 名被试，请检查 {INPUT_DIR}")
     if subjects != [f"S{i:03d}" for i in range(1, 110)]:
-        print("提示：当前被试名单与十模型 V2 不同，生成的划分也会不同。")
+        print("当前受试者名单与主实验的 S001 至 S109 不同，生成的分组也会不同。")
 
     # 只保存被试名单，避免在不同折中重复存储 EEG 信号。
     folds = list(partitions(subjects))
