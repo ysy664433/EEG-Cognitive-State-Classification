@@ -2,6 +2,8 @@
 
 [主实验](README.md) · [七页图册](ablations.pdf) · [按人查看（下载 HTML 后打开）](ablations.html) · [33 组对照](data/overview.csv) · [各折的分差](data/by_fold.csv)
 
+[训练与测试代码](../../experiments/ablations/README.md) · [主实验权重](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330) · [补充权重与逐试次预测](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/three-models-ablations-254)
+
 三个主模型都用第一轮五折。每位受试者只进入一折的测试组。每次比较都固定受试者、试次和外层划分，先算每个人的变化，再对 109 人取平均。BA 是左右手召回率的平均值。分差和区间的单位都是百分点。
 
 ![时间窗、电极和频带变化对三个主模型的影响](figures/02-ablation-map.png)

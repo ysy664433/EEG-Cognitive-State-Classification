@@ -28,7 +28,7 @@ Shallow 和 EEGNet 的平均 BA 相差 1.17 个百分点。逐人比较，68 人
 
 主实验汇总三轮五折。消融和频带测试只用第一轮五折，所以 Shallow 的起点是 78.06%，主实验三轮平均为 77.62%。所有分差都在舍入前计算。
 
-[逐项查看消融结果](supplement.md) · [分组、选参与计算开销](method.md) · [查数据表](data/README.md)
+[逐项查看消融结果](supplement.md) · [分组、选参与计算开销](method.md) · [查数据表](data/README.md) · [训练与测试代码](../../experiments/ablations/README.md) · [补充权重与预测记录](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/three-models-ablations-254)
 
 ## 数据与附录
 
