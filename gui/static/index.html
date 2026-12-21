@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EEG Live 运动想象识别</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js?v=2"></script>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="40" cy="40" r="38"/><path d="M2 40h14l6-13 8 30 10-45 10 56 8-38 6 10h14"/>
+  </svg>
+  <div><h1>EEG Live</h1><small>MOTOR IMAGERY &nbsp;&nbsp; 运动想象识别</small></div>
+  <div class="status"><small id="state" role="status">连接中</small><strong id="clock">00:00</strong></div>
+</header>
+<main>
+<section class="controls" aria-label="信号输入与控制">
+  <small>01</small>
+  <label>受试者<select id="subject"></select></label><button id="random" title="随机受试者">随机</button>
+  <label>轮次<select id="run"></select></label>
+  <label>推理模型<select id="model">
+    <option value="shallow">ShallowFBCSPNet</option><option value="eegnet">EEGNet</option>
+    <option value="fbcsp_svm">FBCSP + SVM</option><option value="all">三模型同步</option>
+  </select></label>
+  <label>倍速<select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+  <button id="play" disabled>▶　开始回放</button><button id="reset">重置</button>
+</section>
+<p role="alert" id="error" hidden></p>
+<div class="grid">
+<section class="monitor">
+  <div class="line"><h2><i>02</i>脑电监测</h2>
+    <details><summary>通道选择</summary><div id="channels"></div></details>
+    <select id="gain" aria-label="每行波幅范围"><option value="25">±25 μV</option><option value="50" selected>±50 μV</option><option value="100">±100 μV</option></select>
+    <select id="span" aria-label="时间范围"><option value="3">3 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select>
+  </div>
+  <canvas id="wave" aria-label="多通道脑电波形"></canvas>
+  <div class="line"><small id="info"></small><small id="window"></small></div>
+  <div class="plots">
+    <div><div class="line"><b>头皮功率</b><select id="band" aria-label="频段"><option value="0">μ 8–13 Hz</option><option value="1">β 13–30 Hz</option><option value="2">全频 4–40 Hz</option></select></div>
+      <canvas id="map" aria-label="头皮功率分布"></canvas><small id="scale"></small></div>
+    <div><div class="line"><b>平均功率谱</b><small>dB re 1 μV²/Hz</small></div>
+      <canvas id="psd" aria-label="平均功率谱密度"></canvas><small>全部电极 最近 1 s</small></div>
+  </div>
+</section>
+<section class="prediction">
+  <div class="line"><h2><i>03</i>运动想象</h2><small id="trial"></small></div>
+  <progress id="progress" value="0" max="1"></progress>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <g id="palm" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M26 97C25 84 12 80 12 61V35a5 5 0 0 1 10 0v19-34a5.5 5.5 0 0 1 11 0v29-38a6 6 0 0 1 12 0v37-31a6 6 0 0 1 12 0v45l13-17c6-8 15-3 11 5L66 78c-4 8-10 10-10 19"/>
+      <path d="M57 62Q42 67 41 81M24 60q6 4 13 4M30 88q9 3 18 1"/>
+    </g></defs></svg>
+  <div class="hands">
+    <div id="left"><svg viewBox="0 0 95 104"><use href="#palm"/></svg>左手 <small>L</small></div>
+    <div id="right"><svg viewBox="0 0 95 104"><use href="#palm" transform="translate(95 0) scale(-1 1)"/></svg>右手 <small>R</small></div>
+  </div>
+  <div id="decision" aria-live="polite">等待回放</div>
+  <div class="line"><label for="focus">当前展示模型</label><select id="focus"></select></div>
+  <div id="scores"></div>
+  <div class="line"><span id="truth">真实标签　—</span><label><input type="checkbox" id="reveal" checked> 显示答案</label></div>
+  <div class="summary">
+    <div class="line"><b>本次准确率</b><small>累计趋势</small></div>
+    <strong id="accuracy">—</strong><span id="counts"></span>
+    <canvas id="trend" aria-label="累计准确率曲线"></canvas>
+  </div>
+</section>
+</div>
+<section class="records">
+  <div class="line"><h2><i>04</i>预测记录</h2><small id="recordModel"></small><button id="csv" disabled>导出 CSV</button></div>
+  <div class="logs"><div class="scroll"><table><thead><tr><th>信号时间</th><th>轮次</th><th>试次</th><th>预测</th><th>真实</th><th>判定</th><th>耗时</th></tr></thead><tbody id="history"></tbody></table></div>
+  <div id="matrix"></div></div>
+</section>
+</main>
+<footer><small>EEGMMIDB  离线试次模拟回放</small><small id="fold"></small></footer>
+</body></html>
