@@ -1,8 +1,20 @@
 # 左右手运动想象分类实验
 
-[完整图册](experiment-results.pdf) · [消融图册](ablations.pdf) · [交互图（下载 HTML 后打开）](ablations.html) · [两条实际预测](example.md)
+[完整图册](experiment-results.pdf) · [调参与训练曲线](tuning/README.md) · [消融图册](ablations.pdf) · [交互图（下载 HTML 后打开）](ablations.html) · [两条实际预测](example.md)
 
 我们用提示后的三秒脑电区分左手和右手运动想象。ShallowFBCSPNet（简称 Shallow）的平均平衡准确率最高。把这三秒往后移一秒，三个模型的成绩都落到 60% 左右。
+
+## 为什么重点分析这三个模型？
+
+换一位训练时没见过的人，怎样从三秒脑电里区分左手和右手？[项目最初的方案](https://github.com/ysy664433/EEG-Cognitive-State-Classification/blob/990bdf1a3492ea8cf1f2367f399f8216bb2ee1c6/README.md#L25-L53)选了三种有联系的做法。
+
+- **FBCSP + SVM** 在预设的频带内学习空间滤波器，用整段信号的对数方差分类，提供传统方法的基准。
+- **ShallowFBCSPNet** 也利用功率特征，通过训练学习时间和空间滤波器，并保留不同时间段的局部功率。它让我们比较两种提取功率特征的做法。
+- **EEGNet** 用紧凑的卷积结构检验参数量和分类表现的关系。它有 2,418 个可训练参数，约为 Shallow 的 1/44，两者平均平衡准确率（BA）相差 1.17 个百分点。
+
+[另七个模型](comparison/README.md)用相同的受试者划分，帮助判断三种方法在更广范围内的表现。三个主模型分列第 1、3、5 名。排名第 2 的 CNN-LSTM 为 77.45%，只比 Shallow 低 0.17 个百分点，逐人配对分差的 95% 描述区间包含零，两者难分高下。
+
+每个主模型都在训练人员中做了[三折调参](tuning/README.md)。得到留出人员的测试成绩后，我们继续比较时间窗、电极和频带，考察哪些输入变化会削弱两个网络相对传统方法的优势。
 
 ## 三个主模型的成绩
 
