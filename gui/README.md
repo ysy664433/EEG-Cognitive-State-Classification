@@ -6,7 +6,7 @@
 cd /e/EEG-Cognitive-State-Classification
 conda activate neuroworkload
 python -m pip install -r gui/requirements.txt
-python -m uvicorn gui.app:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn gui.app:app --host 127.0.0.1 --port 8000
 ```
 
 打开 [本地网页](http://127.0.0.1:8000/)，按 Ctrl+C 停止服务。前端由 FastAPI 直接提供，无需 Node.js 或构建。新环境需要先安装根目录的 requirements-course.txt。
@@ -42,13 +42,11 @@ ngrok config add-authtoken "<YOUR_AUTHTOKEN>"
    ```
 
    打开 [本地网页](http://127.0.0.1:8000)，确认能够正常回放。
-
 2. 在同一台电脑上另开一个 PowerShell，运行以下命令。
 
    ```powershell
    ngrok http 8000
    ```
-
 3. 等待 `Session Status` 显示 `online`，核对 `Forwarding` 的目标端口为 `8000`。用手机移动数据打开公网网址，首次出现 ngrok 提示页时点击 **Visit Site**，播放一个试次确认能返回预测结果。
 
 **演示期间保持电脑联网、不休眠，并让两个终端中的服务持续运行。** 访客无需安装软件或连接同一 Wi-Fi。关闭本机浏览器不会影响访客。关闭 Uvicorn 后，ngrok 即使仍显示在线也无法加载新数据。

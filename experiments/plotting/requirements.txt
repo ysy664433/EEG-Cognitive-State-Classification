@@ -1,9 +1,5 @@
-# Python 3.12. Versions used for the course figures.
 numpy==2.2.6
 pandas==2.3.3
 matplotlib==3.10.6
-scipy==1.16.1
+seaborn==0.13.2
 mne==1.10.2
-reportlab==4.4.9
-PyMuPDF==1.25.2
-pillow==11.3.0
