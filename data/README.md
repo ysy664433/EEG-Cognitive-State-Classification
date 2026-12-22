@@ -3,9 +3,9 @@
 ## 一、环境配置
 
 ```Shell
-conda create -n EEG python=3.11 -y
-conda activate EEG
-pip install -r requirements.txt
+conda create -n neuroworkload python=3.12 -y
+conda activate neuroworkload
+python -m pip install -r requirements.txt
 ```
 
 ## 二、数据集下载

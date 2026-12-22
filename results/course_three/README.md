@@ -1,6 +1,6 @@
 # 左右手运动想象分类的三个主模型
 
-[FBCSP + SVM](../../models/core_fbcsp_svm/README.md) · [ShallowFBCSPNet](../../models/core_shallow/README.md) · [EEGNet](../../models/core_eegnet/README.md) · [统一运行方法](../../models/README.md)
+[FBCSP + SVM](../../models/principles.md#fbcsp-svm) · [ShallowFBCSPNet](../../models/principles.md#shallow) · [EEGNet](../../models/principles.md#eegnet) · [统一运行方法](../../models/README.md)
 
 [三主模型消融](../analysis/supplement.md) · [逐人成绩与计算开销](../analysis/method.md) · [十模型横向对比](../analysis/comparison/README.md)
 

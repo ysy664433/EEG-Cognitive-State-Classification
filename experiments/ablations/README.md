@@ -21,7 +21,7 @@ python -m experiments.ablations plan windows --model fbcsp_svm --fold r1f1 --tra
 建议使用 Python 3.12。已有依赖或原始 EDF 时可以跳过相应步骤。
 
 ```bash
-python -m pip install -r requirements-course.txt
+python -m pip install -r requirements.txt
 python data/download.py
 python -m experiments.ablations prepare
 ```

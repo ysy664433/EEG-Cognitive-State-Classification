@@ -52,6 +52,13 @@ def archive_previous():
 if __name__ == "__main__":
     folder = Path(__file__).resolve().parent
     for script in sorted(folder.glob("[0-9][0-9]_*.py")):
+        if script.name == "14_shallow.py":
+            for mode in ("fixed", "retrain"):
+                table = folder.parent / "shallow_study" / "outputs" / mode / "all-all" / "subjects.csv"
+                if table.exists():
+                    print(script.name, mode, flush=True)
+                    runpy.run_path(str(script))["plot"](mode)
+            continue
         if script.name[:2] in CORE or "--all" in sys.argv:
             print(script.name, flush=True)
             runpy.run_path(str(script), run_name="__main__")

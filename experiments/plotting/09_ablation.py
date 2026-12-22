@@ -20,6 +20,7 @@ def draw(ax, key):
                 linewidths=1, cbar_kws={"label":"平衡准确率变化（百分点）"}, ax=ax)
     ax.hlines([1, 1+len(channels)], 0, 3, color="#939FB1", lw=1.6)
     ax.set(xlabel="", ylabel="")
+    ax.set_title("输入条件消融 · 第一轮五折", pad=12)
     ax.tick_params(axis="both", rotation=0)
 
 

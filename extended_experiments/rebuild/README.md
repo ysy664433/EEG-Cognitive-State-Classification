@@ -2,7 +2,7 @@
 
 [回到扩展首页](../README.md) · [原实验计划](PROTOCOL.md) · [数据来源](../NOTICE.md) · [历史记录解读](../reports/v2/READOUT.md)
 
-以下命令适用于[包含全部脚本的实验归档](https://github.com/ysy664433/EEG-Cognitive-State-Classification/tree/ef56622fe919017e59fb1ae64cc70f471ae50c04/extended_experiments)。请在该提交的 `extended_experiments` 目录中打开 PowerShell。当前分支只保留图表、结果和说明。复核已有结果只需要第一步。准备原始数据后才能执行第二步，第三步会重新训练。
+以下命令适用于[包含全部脚本的实验归档](https://github.com/ysy664433/EEG-Cognitive-State-Classification/tree/ef56622fe919017e59fb1ae64cc70f471ae50c04/extended_experiments)。请在该提交的 `extended_experiments` 目录中打开 PowerShell。当前分支保留图表、结果和说明。下文的 requirements.txt 和 manifest.json 对应历史提交，当前主项目使用[仓库根目录依赖](../../requirements.txt)。复核已有结果只需要第一步。准备原始数据后才能执行第二步，第三步会重新训练。
 
 ## 1. 从预测记录复核表格和图
 
@@ -45,7 +45,7 @@ $python = (Resolve-Path .venv\Scripts\python.exe).Path
 & $python -m pip check
 ```
 
-安装命令参考 [PyTorch 历史版本说明](https://pytorch.org/get-started/previous-versions/)。[直接依赖](../requirements.txt)与[原实验登记](../reports/v2/design.json)对应。驱动、CUDA 构建和系统库也会影响数值，不能保证不同机器逐位相同。
+安装命令参考 [PyTorch 历史版本说明](https://pytorch.org/get-started/previous-versions/)。历史提交内的直接依赖与[原实验登记](../reports/v2/design.json)对应。驱动、CUDA 构建和系统库也会影响数值，不能保证不同机器逐位相同。
 
 选择**仓库外一个不存在的新目录**，父目录必须存在。以下位置只是示例；切换 PowerShell 会话后需要重新定义 `$raw` 和 `$python`。
 

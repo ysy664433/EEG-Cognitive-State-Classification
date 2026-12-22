@@ -1,15 +1,15 @@
 # EEG Live · 运动想象识别
 
-在仓库根目录用 Git Bash 启动。使用已经能运行三个主模型的 Python 环境，首次补装网页依赖即可。
+在仓库根目录用 Git Bash 启动。使用已经能运行三个主模型的 Python 环境，新环境先安装根目录的统一依赖。
 
 ```bash
 cd /e/EEG-Cognitive-State-Classification
 conda activate neuroworkload
-python -m pip install -r gui/requirements.txt
+python -m pip install -r requirements.txt
 python -m uvicorn gui.app:app --host 127.0.0.1 --port 8000
 ```
 
-打开 [本地网页](http://127.0.0.1:8000/)，按 Ctrl+C 停止服务。前端由 FastAPI 直接提供，无需 Node.js 或构建。新环境需要先安装根目录的 requirements-course.txt。
+打开 [本地网页](http://127.0.0.1:8000/)，按 Ctrl+C 停止服务。前端由 FastAPI 直接提供，无需 Node.js 或构建。
 
 ## 使用 ngrok 进行公网演示
 

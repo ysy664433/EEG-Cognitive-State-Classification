@@ -4,9 +4,9 @@
 
 | 主模型 | 命令用名 | 候选配置 | 逐人平均 BA | 逐人宏 F1 |
 |---|---|---|---:|---:|
-| [FBCSP + SVM](core_fbcsp_svm/README.md) | `fbcsp_svm` | [120 组](core_fbcsp_svm/config.yaml) | 66.46% | 63.68% |
-| [ShallowFBCSPNet](core_shallow/README.md) | `shallow` | [4 组](core_shallow/config.yaml) | **77.62%** | **76.41%** |
-| [EEGNet](core_eegnet/README.md) | `eegnet` | [4 组](core_eegnet/config.yaml) | 76.45% | 74.95% |
+| [FBCSP + SVM](principles.md#fbcsp-svm) | `fbcsp_svm` | [120 组](core_fbcsp_svm/config.yaml) | 66.46% | 63.68% |
+| [ShallowFBCSPNet](principles.md#shallow) | `shallow` | [4 组](core_shallow/config.yaml) | **77.62%** | **76.41%** |
+| [EEGNet](principles.md#eegnet) | `eegnet` | [4 组](core_eegnet/config.yaml) | 76.45% | 74.95% |
 
 FBCSP 在每个频带分别学习空间滤波器。ShallowFBCSPNet 和 EEGNet 使用 Braindecode 1.2.0。三个主模型的目录都以 `core_` 开头，命令中用 `core` 可一起运行。[查看主模型结果和逐折选参](../results/course_three/README.md)
 
@@ -14,13 +14,13 @@ FBCSP 在每个频带分别学习空间滤波器。ShallowFBCSPNet 和 EEGNet �
 
 | 参考模型 | 命令用名 | 逐人平均 BA | 逐人宏 F1 |
 |---|---|---:|---:|
-| [CNN-LSTM](cnn_lstm/README.md) | `cnn_lstm` | 77.45% | 76.57% |
-| [CNN](cnn/README.md) | `cnn` | 68.04% | 64.93% |
-| [LSTM](lstm/README.md) | `lstm` | 63.65% | 60.91% |
-| [切空间逻辑回归](ts_lr/README.md) | `ts_lr` | 61.91% | 58.91% |
-| [频带 SVM](band_svm/README.md) | `band_svm` | 56.20% | 52.09% |
-| [随机森林](random_forest/README.md) | `random_forest` | 53.69% | 50.93% |
-| [KNN](knn/README.md) | `knn` | 50.59% | 49.20% |
+| [CNN-LSTM](principles.md#cnn-lstm) | `cnn_lstm` | 77.45% | 76.57% |
+| [CNN](principles.md#cnn) | `cnn` | 68.04% | 64.93% |
+| [LSTM](principles.md#lstm) | `lstm` | 63.65% | 60.91% |
+| [切空间逻辑回归](principles.md#ts-lr) | `ts_lr` | 61.91% | 58.91% |
+| [频带 SVM](principles.md#band-svm) | `band_svm` | 56.20% | 52.09% |
+| [随机森林](principles.md#random-forest) | `random_forest` | 53.69% | 50.93% |
+| [KNN](principles.md#knn) | `knn` | 50.59% | 49.20% |
 
 [十模型横向对比](../results/analysis/comparison/README.md)按平均平衡准确率排名。七个参考模型中，CNN-LSTM 得分最高（77.45%），比 ShallowFBCSPNet 低 0.17 个百分点。
 
@@ -28,27 +28,24 @@ FBCSP 在每个频带分别学习空间滤波器。ShallowFBCSPNet 和 EEGNet �
 
 十个模型的目录结构相同。下表以 `core_shallow/` 为例，点击文件名即可查看对应内容。
 
-| 模型目录中的文件 | 适合查什么 |
+| 相关文件 | 适合查什么 |
 |---|---|
-| [README.md](core_shallow/README.md) | 先看模型怎样处理一个试次、公式中的符号、输入尺寸和实验结果。 |
+| [模型原理](principles.md#shallow) | 先看模型怎样处理一个试次、公式中的符号、输入尺寸和实验结果。 |
 | [config.yaml](core_shallow/config.yaml) | 训练前允许尝试哪些参数。Shallow 的两套 `window` 配合两个学习率，共 4 组。 |
 | [model.py](core_shallow/model.py) | 模型怎样搭建。看 `build()` 如何把参数传给网络，或查看传统方法的特征提取与分类实现。 |
-| [train.py](core_shallow/train.py) | 从头训练单个模型的入口。先用内层验证选参，再用整个外层训练池拟合并保存权重。 |
-| [test.py](core_shallow/test.py) | 复核已有权重的入口。使用该折留出的人员，保存指标和逐试次预测。 |
-| [predict.py](core_shallow/predict.py) | 给指定受试者或预处理好的 NPZ 文件做预测，返回左右手标签和分数。 |
 
 **想看参数是怎么选的**，可直接读 [api.py](api.py)。`candidates_for()` 从各模型的 `config.yaml` 展开候选组合，`select()` 在内层三折比较逐人平均 BA，`train()` 用入选配置重新拟合。实际每折选了什么，查 [choices.csv](../results/course_three/choices.csv)。各个结果文件的含义见[结果目录说明](../results/course_three/README.md#每个文件看什么)。
 
-**想看程序从哪里开始运行**，命令行参数由 [`__main__.py`](__main__.py) 解析，Python 导入入口在 [`__init__.py`](__init__.py)。三个单模型脚本都调用同一套接口。人员分组由 [data/split.py](../data/split.py) 生成。
+**想看程序从哪里开始运行**，命令行参数由 [`__main__.py`](__main__.py) 解析，Python 导入入口在 [`__init__.py`](__init__.py)。十个模型统一通过 `python -m models` 选择操作和模型。人员分组由 [data/split.py](../data/split.py) 生成。
 
 **想找运行后生成的文件**，到模型自己的 `weights/` 查权重，到 `outputs/` 查测试结果。两者都按折号和种子分目录。例如 `r1f1/s113/` 表示第一轮第一折、种子 113。`metrics.json` 保存该次测试指标，`predictions.npz` 保存真实标签、预测标签、分数、受试者和采集任务编号。
 
 ## 安装和准备数据
 
-在仓库根目录运行。建议使用 Python 3.12，确保 PyTorch 和 torchaudio 采用匹配的 CPU 或 CUDA 版本。[实验版本](../requirements-course.txt)包含[通用依赖](../requirements.txt)。已有预处理数据和划分时可跳过后三行。
+在仓库根目录运行。建议使用 Python 3.12，确保 PyTorch 和 torchaudio 采用匹配的 CPU 或 CUDA 版本。[统一依赖](../requirements.txt)包含模型、绘图和网页所需的软件包。已有预处理数据和划分时可跳过后三行。
 
 ```bash
-python -m pip install -r requirements-course.txt
+python -m pip install -r requirements.txt
 python data/download.py
 python data/preprocess.py
 python data/split.py
@@ -80,19 +77,13 @@ python -m models train core --fold all --seed all
 python -m models train all --fold all --seed all
 ```
 
-- `core` 选择三个主模型，兼容别名 `course`。运行分频带的 FBCSP + SVM 用 `fbcsp_svm`。`csp_svm` 指此前的宽带 CSP + SVM。
+- `core` 选择三个主模型，兼容别名 `course`。运行分频带的 FBCSP + SVM 用 `fbcsp_svm`。
 - `all` 或省略模型名选择全部十个模型。使用完整主实验权重包时，`python -m models test all --fold all --seed all` 可核对全部 330 份权重。
 - `--fold all` 遍历 15 个外层折。`--seed all` 对神经网络和随机森林使用 113、227、349，其他模型只用 113。
 
-## 模型目录与 Python 接口
+## Python 接口
 
-单独运行 ShallowFBCSPNet 时，可按需选择下列命令。单模型脚本和统一入口共用相同的配置、选参逻辑和权重。
-
-```bash
-python models/core_shallow/train.py
-python models/core_shallow/test.py
-python models/core_shallow/predict.py S004
-```
+在其他程序中可直接调用同一套训练、测试和预测函数。
 
 ```python
 from models import test, predict

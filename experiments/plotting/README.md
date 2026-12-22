@@ -1,6 +1,6 @@
 # EEG 实验图解
 
-默认输出共 12 张 PNG。[组合图](outputs/combined/)有 9 张，适合对照不同模型和实验条件。[单图](outputs/single/)有 3 张，适合单独展示某个结果。下文按默认输出清单排列，点击文件名即可查看已生成的图片。
+基础图集共 12 张 PNG。存在完整结构消融结果时，批量绘图还会为每个完成的模式各生成一张图 14。[组合图](outputs/combined/)有 9 张，适合对照不同模型和实验条件。[单图](outputs/single/)有 3 张，适合单独展示某个结果。下文按默认输出清单排列，点击文件名即可查看已生成的图片。
 
 ## 指标说明
 
@@ -98,7 +98,7 @@ EEGNet 的权重文件最小，Shallow 的单试次 CPU 推理最快。Shallow �
 
 这是图 07 的柱状图。比较全部 64 通道与中央 3 通道，可以观察大幅精简电极后的性能变化。比较中间两组 15 通道方案，可以在数量相同的条件下单独考察位置的影响。
 
-### 09　消融实验总览
+### 09　输入条件消融
 
 [09-ablation.png](outputs/single/09-ablation.png)
 
@@ -114,12 +114,12 @@ EEGNet 的权重文件最小，Shallow 的单试次 CPU 推理最快。Shallow �
 
 ```bash
 conda activate neuroworkload
-python -m pip install -r experiments/plotting/requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 依赖已安装时可跳过第二条命令。建议使用 Python 3.12，并确保系统装有微软雅黑。
 
-### 2. 生成默认的 12 张图片
+### 2. 生成基础图集与已有的结构消融图
 
 ```bash
 python experiments/plotting/plot.py
@@ -142,3 +142,9 @@ python experiments/plotting/07_channels.py
 ```bash
 python experiments/plotting/plot.py --all
 ```
+
+## 14　ShallowFBCSPNet 内部结构
+
+先按[实验说明](../README.md#shallow)生成全量结果。单独执行 `python experiments/plotting/14_shallow.py`，输出 `outputs/combined/14-shallow-fixed.png`。重训后加 `--mode retrain`，输出 `14-shallow-retrain.png`。
+
+左图显示各变体和完整网络的逐人平均 BA。右图显示 109 人的配对差值分布，中线为中位数，菱形为均值。图 09 使用第一轮五折的输入对照，图 14 使用三轮五折的网络内部对照，两图各自计算基准。

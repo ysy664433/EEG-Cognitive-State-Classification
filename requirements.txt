@@ -1,12 +1,24 @@
-numpy>=2.0
-scipy
-scikit-learn
-mne
-torch>=2.5
-torchaudio>=2.5
-braindecode==1.2.0
+# Python 3.12 · EEG preprocessing and classical models
+numpy==2.2.6
+scipy==1.16.1
+scikit-learn==1.7.2
+mne==1.10.2
+pyriemann==0.9
+joblib==1.6.0
 threadpoolctl>=3.1
-pyriemann>=0.9
-joblib
 PyYAML
-matplotlib
+
+# Match CPU/CUDA builds for torch and torchaudio
+torch==2.5.1
+torchaudio==2.5.1
+braindecode==1.2.0
+skorch==1.2.0
+
+# Analysis and plotting
+pandas==2.3.3
+matplotlib==3.10.6
+seaborn==0.13.2
+
+# EEG Live
+fastapi
+uvicorn
