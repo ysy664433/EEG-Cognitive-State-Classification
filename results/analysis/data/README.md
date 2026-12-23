@@ -1,6 +1,6 @@
 # 数据表怎么读
 
-[主实验](../README.md) · [消融实验](../supplement.md) · [统计方法](../method.md)
+[主实验](../README.md) · [输入消融](../supplement.md) · [模型内部消融](../internal.md) · [统计方法](../method.md)
 
 表中 BA、左右手召回率、分差和 95% 区间以比例保存，乘 100 得到百分数或百分点。图册各数独立舍入。每组比较按同一人配对，按模型先平均训练种子，再汇总 109 人。
 
@@ -13,7 +13,7 @@
 - overview 和 by_fold 与图中方向一致。shift 为后移减原窗口，first 为第一秒减提示前，second 为第二秒减第一秒。central、motor、posterior 为子集减全通道，position 为运动区减后部。
 - 底表里 condition 减 reference，原始 location 行是后部减运动区。overview 和 by_fold 中的 position 已调转方向，区间的上下界也随之调换并取负。报告使用 position。
 - 频带的 replay 为完整输入，四个 stop 条件分别屏蔽 4-8、8-13、13-30、30-40 Hz。每段 480 点，160 Hz，频点间隔 1/3 Hz。包含下界、排除上界，分别为 12、15、51、30 个频点。
-- r1f3 表示第一轮第三折。划分种子决定哪些人同组，训练种子影响网络的拟合。FBCSP 的种子列记作 113，每折每个设置只拟合一次。
+- r1f3 表示第一轮第三折。划分种子决定哪些人同组，训练种子影响网络的拟合。常规 FBCSP 的种子列记作 113，每折每个设置只拟合一次。内部消融另用三个种子生成随机投影。
 
 ## 用图册找数字
 
@@ -23,6 +23,24 @@
 | [by_fold.csv](by_fold.csv) | 同一条件在各折的平均分差。各折有 21 或 22 人，汇总用人数加权。 | 165 |
 | [gaps.csv](gaps.csv) | 两个网络各自减 FBCSP。before 为原条件，after 为改变后，change 为两次分差之差。 | 12 |
 | [weights.csv](weights.csv) | 三主模型新增权重索引。文件路径相对权重包，包含 SHA-256。 | 254 |
+
+## 模型内部消融
+
+图 15–17 用第一轮的五折。每个模型的 `base` 是它自己的完整模型。`initial` 表示最先做的 25 项改动，`followup` 是为比较空间处理方式补做的 6 项。[图表与解读](../internal.md) · [运行说明](../../../experiments/internal_ablations/README.md)
+
+| 文件 | 含义 | 行数 |
+| --- | --- | ---: |
+| [summary.csv](internal/summary.csv) | 3 个基准和 31 个变体。图 15 的点为 delta，横线两端为 low 和 high。 | 34 |
+| [subjects.csv](internal/subjects.csv) | 每人每项的成绩，同一人的各个种子已平均。 | 3,706 |
+| [by_fold.csv](internal/by_fold.csv) · [by_seed.csv](internal/by_seed.csv) | 分别按折和种子汇总。 | 170、86 |
+| [counts.csv](internal/counts.csv) | 逐人、逐折、逐种子的混淆矩阵。左手为 0，右手为 1。 | 9,374 |
+| [interactions.csv](internal/interactions.csv) · [interaction_folds.csv](internal/interaction_folds.csv) | 图 16 的四种条件及交互量。按人计算 both − a − b + base，再求平均。 | 7、35 |
+| [spatial_controls.csv](internal/spatial_controls.csv) | 图 17 控制可训练参数量或特征数后的配对分差。 | 4 |
+| [shallow_followup.csv](internal/shallow_followup.csv) · [eegnet_followup.csv](internal/eegnet_followup.csv) | Shallow 的 A2 减 A1，EEGNet 的去逐通道卷积减去逐点卷积。 | 各 1 |
+| [structure.csv](internal/structure.csv) | 每次运行的参数量、可训练参数量或 SVM 特征数。 | 430 |
+| [weights.csv](internal/weights.csv) | 35 个原模型和 395 个重训变体的配置与文件指纹。目录见运行说明。 | 430 |
+
+[input.json](internal/input.json) 记录输入信号和试次顺序的校验值。`counts.csv` 足以复算图里的 BA。ROC-AUC 需要逐试次的连续分数，在每折、每个种子内单独计算，再按该折测试人数加权平均。
 
 ## 三轮五折的主实验
 

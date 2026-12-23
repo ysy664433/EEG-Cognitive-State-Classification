@@ -1,6 +1,6 @@
 # 左右手运动想象分类实验
 
-[完整图册](experiment-results.pdf) · [调参与训练曲线](tuning/README.md) · [消融图册](ablations.pdf) · [交互图（下载 HTML 后打开）](ablations.html) · [两条实际预测](example.md)
+[主实验图册](experiment-results.pdf) · [调参与训练曲线](tuning/README.md) · [输入消融图册](ablations.pdf) · [输入消融交互图（下载 HTML 后打开）](ablations.html) · [模型内部消融](internal.md) · [两条实际预测](example.md)
 
 我们用提示后的三秒脑电区分左手和右手运动想象。ShallowFBCSPNet（简称 Shallow）的平均平衡准确率最高。把这三秒往后移一秒，三个模型的成绩都落到 60% 左右。
 
@@ -41,6 +41,12 @@ Shallow 和 EEGNet 的平均 BA 相差 1.17 个百分点。逐人比较，68 人
 主实验汇总三轮五折。消融和频带测试只用第一轮五折，所以 Shallow 的起点是 78.06%，主实验三轮平均为 77.62%。所有分差都在舍入前计算。
 
 [逐项查看消融结果](supplement.md) · [分组、选参与计算开销](method.md) · [查数据表](data/README.md) · [训练与测试代码](../../experiments/ablations/README.md) · [补充权重与预测记录](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/three-models-ablations-254)
+
+## 模型如何利用不同电极的信号？
+
+保留全部 64 个电极，把空间卷积换成电极等权平均，Shallow 和 EEGNet 的 BA 都降到 52% 左右。让空间卷积保留随机初值、训练其他层，两者分别能达到 69.36% 和 61.87%。两组对照中，同一网络可训练的参数一样多，成绩却相差约 18 和 10 个百分点。
+
+[查看三模型的 31 项内部消融和 7 组联合对照](internal.md) · [逐折成绩](data/internal/by_fold.csv) · [实验代码](../../experiments/internal_ablations/README.md)
 
 ## 数据与附录
 

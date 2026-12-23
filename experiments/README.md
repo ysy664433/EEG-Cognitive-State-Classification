@@ -1,10 +1,21 @@
 # 综合实验
 
-从仓库根目录运行。重绘已有报告请看[绘图说明](plotting/README.md)，可直接使用仓库中的结果表。主模型的[内部结构消融](#shallow)使用已有权重。
+从仓库根目录运行。重绘已有报告请看[绘图说明](plotting/README.md)，可直接使用仓库中的结果表。
 
 ## 三个主模型的五折补充实验
 
 [ablations/](ablations/README.md) 用第一轮五折比较时间窗、电极组合和频带。时间窗和电极改变后重新训练，频带屏蔽只改变测试信号。运行 `python -m experiments.ablations plan all` 可先查看任务数量。[查看 33 组对照结果](../results/analysis/supplement.md)
+
+## 三个主模型的内部消融
+
+[internal_ablations/](internal_ablations/README.md) 固定 0–3 秒的输入，改变网络层或特征提取方法，按第一轮五折重新训练。Shallow 和 EEGNet 各 11 项，FBCSP + SVM 9 项，其中 7 组实验同时比较两处改动。[查看图 15–17 和结果解读](../results/analysis/internal.md)
+
+```bash
+python -m experiments.internal_ablations plan
+python -m experiments.internal_ablations check
+```
+
+第一条列出模型数，第二条从逐人的混淆矩阵复算 BA 和配对分差。两条都无需下载权重。只看 Shallow 的固定权重干预，或需要三轮重训时，见下方 [Shallow](#shallow)。
 
 ## 单折实验
 
@@ -51,6 +62,15 @@ python experiments/plotting/14_shallow.py --mode retrain
 ```
 
 重训复用原折的训练池、种子、入选参数和训练轮数，A0 直接读取原权重，A1～A4 从头训练，共 180 次拟合。各变体不重新选参，不保存新权重。固定权重与重训结果分开报告。
+
+第一轮的 [A0 至 A4 逐人结果](../results/analysis/internal.md)已包含在三模型内部消融中。如果只想补齐第二、三轮，使用下面的命令代替上面的重训命令。它沿用第一轮的分数，少做 60 次拟合，剩余 120 次。只在重训模式下可用。
+
+```bash
+python -m experiments.shallow_study.run --mode retrain --reuse-first
+python experiments/plotting/14_shallow.py --mode retrain
+```
+
+`scores.csv` 的 `source` 列用 `saved_r1` 标出沿用的第一轮，`current_run` 标出本次生成的记录。图 14 仍要求三轮数据齐全。
 
 结果位于 `shallow_study/outputs/<模式>/all-all/`。同一设置再次运行更新同名表格。scores.csv 记录逐折逐种子个人 BA，subjects.csv 先在每人内平均，summary.csv 对人等权汇总。差值为变体减 A0，单位为百分点。A2 与 A1 的差值可单独观察无对数时激活函数变化的影响。
 

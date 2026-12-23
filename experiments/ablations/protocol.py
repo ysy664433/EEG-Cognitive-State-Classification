@@ -25,11 +25,11 @@ def rows(relative_path):
         return list(csv.DictReader(stream))
 
 
-def selections():
+def selections(folds=FOLDS):
     """将内层验证已经选好的配置转回 models.api 的参数格式。"""
     choices = {}
     for row in rows("main/choices.csv"):
-        if row["split"] not in FOLDS:
+        if row["split"] not in folds:
             continue
         params = json.loads(row["parameters"])
         if row["model"] == MODELS["shallow"]:
@@ -38,8 +38,8 @@ def selections():
         if key in choices:
             raise ValueError(f"选参记录重复 {key}")
         choices[key] = (params, int(row["epoch"]) if row["epoch"] else None)
-    if set(choices) != {(fold, name) for fold in FOLDS for name in MODELS.values()}:
-        raise ValueError("缺少第一轮五折的主模型选参记录")
+    if set(choices) != {(fold, name) for fold in folds for name in MODELS.values()}:
+        raise ValueError("缺少对应折的主模型选参记录")
     return choices
 
 

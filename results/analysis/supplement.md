@@ -1,6 +1,6 @@
-# 三个主模型的消融与频带敏感性
+# 三个主模型的输入消融与频带敏感性
 
-[主实验](README.md) · [七页图册](ablations.pdf) · [按人查看（下载 HTML 后打开）](ablations.html) · [33 组对照](data/overview.csv) · [各折的分差](data/by_fold.csv)
+[主实验](README.md) · [模型内部消融](internal.md) · [七页图册](ablations.pdf) · [按人查看（下载 HTML 后打开）](ablations.html) · [33 组输入对照](data/overview.csv) · [各折的分差](data/by_fold.csv)
 
 [训练与测试代码](../../experiments/ablations/README.md) · [主实验权重](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/ten-models-nested-330) · [补充权重与逐试次预测](https://github.com/ysy664433/EEG-Cognitive-State-Classification/releases/tag/three-models-ablations-254)
 

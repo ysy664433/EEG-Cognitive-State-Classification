@@ -1,4 +1,4 @@
-"""Shared styling and PNG export for figures 04–13."""
+"""Shared styling and PNG export for the numbered report figures."""
 from pathlib import Path
 from _output import save_png, want_single
 import matplotlib

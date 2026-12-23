@@ -1,6 +1,8 @@
 # EEG 实验图解
 
-基础图集共 12 张 PNG。存在完整结构消融结果时，批量绘图还会为每个完成的模式各生成一张图 14。[组合图](outputs/combined/)有 9 张，适合对照不同模型和实验条件。[单图](outputs/single/)有 3 张，适合单独展示某个结果。下文按默认输出清单排列，点击文件名即可查看已生成的图片。
+默认生成 15 张 PNG，包括 12 张组合图和 3 张单图。图 15–17 直接读取[第一轮五折的内部消融结果](../../results/analysis/internal.md)。图 14 单独使用 Shallow 三轮五折的结果，每完成一种模式，批量绘图会多生成一张。
+
+下文中图 01–12 的文件链接指向[归档图片](archive/)，图 15–17 指向[结果目录](../../results/analysis/figures/)。重新生成的图片保存在本机的 `outputs/` 下。
 
 ## 指标说明
 
@@ -14,7 +16,7 @@
 
 ### 01　超参数与训练轮次
 
-[01-hyperparameter.png](outputs/combined/01-hyperparameter.png)
+[01-hyperparameter.png](archive/01-hyperparameter.png)
 
 左图是 Shallow，右图是 EEGNet。每条线代表一组参数，圆点标出第一轮第一折内层验证选中的训练轮次。图例中的 K、P、S、LR 分别表示时间卷积核长度、池化窗长度、步长和学习率。
 
@@ -22,7 +24,7 @@ Shallow 在第 76 轮取得 76.99% 的验证 BA，EEGNet 在第 89 轮取得 76.
 
 ### 02　训练准确率与损失
 
-[02-training.png](outputs/combined/02-training.png)
+[02-training.png](archive/02-training.png)
 
 左列是 Shallow，右列是 EEGNet。上排准确率越高越好，下排交叉熵损失越低越好。蓝线为训练集，粉线为验证集。实线表示 15 个外层划分的内层训练记录均值，阴影表示上下一个标准差。
 
@@ -30,7 +32,7 @@ Shallow 在第 76 轮取得 76.99% 的验证 BA，EEGNet 在第 89 轮取得 76.
 
 ### 03　FBCSP 与 SVM 参数搜索
 
-[03-fbcsp.png](outputs/combined/03-fbcsp.png)
+[03-fbcsp.png](archive/03-fbcsp.png)
 
 上排为线性核，下排为 RBF 核。从左到右依次为常用四频带、等宽九频带、运动相关三频带。横轴是 SVM 惩罚参数 C，纵轴是每个频带保留的 CSP 分量数。六张图共用色标，颜色越深，验证 BA 越高。
 
@@ -38,7 +40,7 @@ Shallow 在第 76 轮取得 76.99% 的验证 BA，EEGNet 在第 89 轮取得 76.
 
 ### 04　十模型分类性能
 
-[04-comparison.png](outputs/combined/04-comparison.png)
+[04-comparison.png](archive/04-comparison.png)
 
 按从左到右、从上到下的顺序，四张图分别展示 BA、准确率、宏平均 F1 和 ROC-AUC。所有子图都按 BA 排序，方便沿同一行比较一个模型的不同指标。BA 图中的横线表示 95% 描述区间。
 
@@ -46,7 +48,7 @@ Shallow 在第 76 轮取得 76.99% 的验证 BA，EEGNet 在第 89 轮取得 76.
 
 ### 05　被试成绩与模型间差异
 
-[05-distribution.png](outputs/combined/05-distribution.png)
+[05-distribution.png](archive/05-distribution.png)
 
 左图展示 109 名被试的 BA，每个点代表一名被试，小提琴越宽表示该分数附近的人越多。右图按同一名被试配对，用前一个模型的 BA 减去后一个模型的 BA。点在零线右侧表示前者得分更高。
 
@@ -54,7 +56,7 @@ Shallow 的平均 BA 比 EEGNet 高约 1.17 个百分点。逐人比较时，68 
 
 ### 06　时间窗位置与长度
 
-[06-time-window.png](outputs/combined/06-time-window.png)
+[06-time-window.png](archive/06-time-window.png)
 
 左图比较提示后 0–3 秒和 1–4 秒。右图比较提示前、提示后第 1 秒和第 2 秒三个独立训练的一秒片段。虚线标出 50% 的随机分类参考水平。
 
@@ -62,7 +64,7 @@ Shallow 的平均 BA 比 EEGNet 高约 1.17 个百分点。逐人比较时，68 
 
 ### 07　电极数量与位置
 
-[07-channels.png](outputs/combined/07-channels.png)
+[07-channels.png](archive/07-channels.png)
 
 上排从左到右依次为全部 64 通道、运动区 15 通道、后部 15 通道和中央 3 通道。蓝点表示保留的电极，灰点表示未使用的电极。下排柱状图与上方四种方案一一对应。
 
@@ -70,7 +72,7 @@ Shallow 的平均 BA 比 EEGNet 高约 1.17 个百分点。逐人比较时，68 
 
 ### 08　频带屏蔽与左右手召回率
 
-[08-frequency.png](outputs/combined/08-frequency.png)
+[08-frequency.png](archive/08-frequency.png)
 
 左图展示固定模型权重后，分别屏蔽不同频带引起的 BA 变化。蓝色表示下降，红色表示上升。右图进一步拆分 8–13 Hz 和 13–30 Hz 两个频带下左右手召回率的变化。
 
@@ -78,29 +80,47 @@ Shallow 的平均 BA 比 EEGNet 高约 1.17 个百分点。逐人比较时，68 
 
 ### 12　模型大小与计算耗时
 
-[12-efficiency.png](outputs/combined/12-efficiency.png)
+[12-efficiency.png](archive/12-efficiency.png)
 
 从左到右分别比较权重文件大小、单试次 CPU 推理耗时、本机与云端训练耗时。中图的圆点为中位数，横线覆盖第 10 至第 90 百分位。推理计时不含采集、读盘和模型加载。
 
 EEGNet 的权重文件最小，Shallow 的单试次 CPU 推理最快。Shallow 的推理耗时中位数约为 1.53 毫秒。评估在线演示的响应速度时，还要考虑信号采集、预处理和网络传输时间。
 
+### 15　三模型内部消融
+
+[15-internal.png](../../results/analysis/figures/15-internal.png)
+
+三栏分别列出 Shallow、EEGNet 和 FBCSP + SVM 的内部改动，按 BA 分差从低到高排列。点在虚线左边代表改动后降分，横线为按人配对的 95% 描述区间。三栏都用第一轮五折的完整模型作基准。单独运行 `python experiments/plotting/15_internal.py --all` 还会给每个模型导出一张单图。
+
+### 16　两项改动的联合消融
+
+[16-grids.png](../../results/analysis/figures/16-grids.png)
+
+左图每行从左到右列出完整模型、只改 A、只改 B、两处都改的 BA。右图展示两处一起改时，实际变化与单项变化之和相差多少。Shallow 同时冻结时间卷积和空间卷积时，比两项变化相加预计的成绩又低了 13.31 个百分点。
+
+### 17　空间信息的提取方式
+
+[17-spatial.png](../../results/analysis/figures/17-spatial.png)
+
+左图比较电极平均、冻结空间卷积和训练空间卷积。前两组可训练参数一样多，保留多组随机空间权重时，两个网络都比电极平均得分高。右图保持送入 SVM 的特征数相同，在分频和宽带两种设置下分别比较 CSP 和随机投影。
+
 ## 单图 outputs/single
 
 ### 05　各模型的被试成绩分布
 
-[05-distribution-subjects.png](outputs/single/05-distribution-subjects.png)
+[05-distribution-subjects.png](archive/05-distribution-subjects.png)
 
 这是图 05 的左半部分。横向比较三个模型的中位数，再看低分区域有多少点靠近或低于 50% 参考线。Shallow 在 109 名被试中有 1 人的 BA 不高于 50%，说明整体成绩较高时仍有个体识别困难。
 
 ### 07　四种电极方案的分类成绩
 
-[07-channels-scores.png](outputs/single/07-channels-scores.png)
+[07-channels-scores.png](archive/07-channels-scores.png)
 
 这是图 07 的柱状图。比较全部 64 通道与中央 3 通道，可以观察大幅精简电极后的性能变化。比较中间两组 15 通道方案，可以在数量相同的条件下单独考察位置的影响。
 
 ### 09　输入条件消融
 
-[09-ablation.png](outputs/single/09-ablation.png)
+[09-ablation.png](archive/09-ablation.png)
 
 每列对应一个模型，每行改变一项输入条件。横向看同一变化对哪种模型影响更大，纵向看同一模型对哪些条件更敏感。负值表示下降，离零越远，降幅越大。
 
@@ -145,6 +165,6 @@ python experiments/plotting/plot.py --all
 
 ## 14　ShallowFBCSPNet 内部结构
 
-先按[实验说明](../README.md#shallow)生成全量结果。单独执行 `python experiments/plotting/14_shallow.py`，输出 `outputs/combined/14-shallow-fixed.png`。重训后加 `--mode retrain`，输出 `14-shallow-retrain.png`。
+先按[实验说明](../README.md#shallow)生成三轮结果。单独执行 `python experiments/plotting/14_shallow.py`，输出 `outputs/combined/14-shallow-fixed.png`。重训后加 `--mode retrain`，输出 `14-shallow-retrain.png`。只看第一轮 A1 至 A4 的重训成绩，可直接看[图 15 和编号对照](../../results/analysis/internal.md)。
 
 左图显示各变体和完整网络的逐人平均 BA。右图显示 109 人的配对差值分布，中线为中位数，菱形为均值。图 09 使用第一轮五折的输入对照，图 14 使用三轮五折的网络内部对照，两图各自计算基准。

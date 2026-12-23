@@ -3,7 +3,7 @@ import argparse
 
 from _report import HERE, BLUE, PINK, GREEN, GRAY, INK, plt, pd, save
 
-LABELS = {"A1": "去对数", "A2": "ReLU + 均值", "A3": "电极等权平均", "A4": "去 Dropout"}
+LABELS = {"A1": "去对数", "A2": "平方换成 ReLU 并去对数", "A3": "电极等权平均", "A4": "关闭 Dropout"}
 
 
 def plot(mode):

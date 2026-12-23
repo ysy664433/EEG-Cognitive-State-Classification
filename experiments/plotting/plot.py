@@ -24,6 +24,7 @@ def archive_previous():
         "11-selection": ("shallow", "eegnet", "fbcsp"),
         "12-efficiency": ("size", "cpu", "training"),
         "13-generalization": ("shallow", "eegnet", "fbcsp"),
+        "15-internal": ("shallow", "eegnet", "fbcsp_svm"),
     }
     stems.update(f"{stem}-{key}" for stem, keys in panels.items() for key in keys)
     for model in ("shallow", "eegnet"):
