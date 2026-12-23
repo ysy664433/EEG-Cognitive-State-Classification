@@ -28,4 +28,4 @@ draw(right, {"多频带": [("fbcsp_svm", "base"), ("fbcsp_svm", "random_space")]
              "单一宽带": [("fbcsp_svm", "wide"), ("fbcsp_svm", "wide_random")]},
      ["CSP", "随机投影"], [GREEN, GRAY], "FBCSP + SVM   |   同一折的特征数相同")
 fig.suptitle("空间信息的提取方式   ·   第一轮五折", weight="bold")
-save(fig, "17-spatial")
+save(fig, "16-spatial")

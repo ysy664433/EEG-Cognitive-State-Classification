@@ -13,6 +13,7 @@ def archive_previous():
         "03-fbcsp-rbf", "04-comparison", "05-distribution", "06-time-window",
         "07-channels", "08-frequency", "09-ablation", "10-stability",
         "11-selection", "12-efficiency", "13-generalization",
+        "14-internal", "15-grids", "16-spatial",
     }
     panels = {
         "04-comparison": ("ba", "acc", "f1", "auc"),
@@ -24,7 +25,7 @@ def archive_previous():
         "11-selection": ("shallow", "eegnet", "fbcsp"),
         "12-efficiency": ("size", "cpu", "training"),
         "13-generalization": ("shallow", "eegnet", "fbcsp"),
-        "15-internal": ("shallow", "eegnet", "fbcsp_svm"),
+        "14-internal": ("shallow", "eegnet", "fbcsp_svm"),
     }
     stems.update(f"{stem}-{key}" for stem, keys in panels.items() for key in keys)
     for model in ("shallow", "eegnet"):
@@ -53,13 +54,6 @@ def archive_previous():
 if __name__ == "__main__":
     folder = Path(__file__).resolve().parent
     for script in sorted(folder.glob("[0-9][0-9]_*.py")):
-        if script.name == "14_shallow.py":
-            for mode in ("fixed", "retrain"):
-                table = folder.parent / "shallow_study" / "outputs" / mode / "all-all" / "subjects.csv"
-                if table.exists():
-                    print(script.name, mode, flush=True)
-                    runpy.run_path(str(script))["plot"](mode)
-            continue
         if script.name[:2] in CORE or "--all" in sys.argv:
             print(script.name, flush=True)
             runpy.run_path(str(script), run_name="__main__")

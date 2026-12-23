@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 OUT = Path(__file__).resolve().parent / "outputs"
-CORE = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "12", "15", "16", "17")
+CORE = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "12", "14", "15", "16")
 SINGLES = {"05-distribution-subjects", "07-channels-scores", "09-ablation"}
 
 

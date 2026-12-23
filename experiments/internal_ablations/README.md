@@ -1,6 +1,6 @@
 # 复现三个主模型的内部消融
 
-[查看图 15–17 和结论](../../results/analysis/internal.md) · [参数与结果表](../../results/analysis/data/README.md#模型内部消融) · [输入消融](../ablations/README.md) · [Shallow 三轮实验](../README.md#shallow)
+[查看图 14–16 和结论](../../results/analysis/internal.md) · [参数与结果表](../../results/analysis/data/README.md#模型内部消融) · [输入消融](../ablations/README.md)
 
 输入固定为提示后 0–3 秒、64 个电极。第一轮外层五折按人划分，变体沿用完整模型在各折选定的超参数和训练轮数。改动一个组件后重新训练，比较同一批测试人员的平衡准确率。
 
@@ -11,9 +11,9 @@
 ```bash
 python -m experiments.internal_ablations plan
 python -m experiments.internal_ablations check
-python experiments/plotting/15_internal.py --all
-python experiments/plotting/16_grids.py
-python experiments/plotting/17_spatial.py
+python experiments/plotting/14_internal.py --all
+python experiments/plotting/15_grids.py
+python experiments/plotting/16_spatial.py
 ```
 
 `check` 从 [9,374 行逐人计数](../../results/analysis/data/internal/counts.csv)复算分差、配对区间和联合消融。上面的命令不读取脑电或权重。图片写入 `experiments/plotting/outputs/`，`--all` 额外生成三个模型的单图。批量命令 `python experiments/plotting/plot.py` 也包含这三张组合图。
@@ -29,7 +29,11 @@ python experiments/plotting/17_spatial.py
 
 两个网络每折用 113、227、349 三个种子。常规 SVM 每折拟合一次，随机投影的两个对照每折各用三个种子。条件名见[汇总表](../../results/analysis/data/internal/summary.csv)的 `condition` 列，中文含义在 `label` 列。
 
-Shallow 的 `no_log`、`relu_mean`、`mean_space`、`no_drop` 与[专项实验](../README.md#shallow)的 A1–A4 共用结构定义。专项实验要补齐三轮重训时可使用 `--reuse-first`，直接复用这里的第一轮成绩。固定权重干预单独运行。
+| 图表 | 绘图脚本 | 数据来源 |
+| --- | --- | --- |
+| [14 三模型内部消融](../../results/analysis/figures/14-internal.png) | [14_internal.py](../plotting/14_internal.py) | [各变体 BA 与配对分差](../../results/analysis/data/internal/summary.csv) |
+| [15 联合消融](../../results/analysis/figures/15-grids.png) | [15_grids.py](../plotting/15_grids.py) | [七组交互量](../../results/analysis/data/internal/interactions.csv) |
+| [16 空间处理对照](../../results/analysis/figures/16-spatial.png) | [16_spatial.py](../plotting/16_spatial.py) | [各条件 BA](../../results/analysis/data/internal/summary.csv) 与 [配对比较](../../results/analysis/data/internal/spatial_controls.csv) |
 
 ## 用已有权重重新预测
 
@@ -75,4 +79,4 @@ python -m experiments.internal_ablations run --fit --model eegnet --condition no
 | [Shallow](../../models/core_shallow/model.py) · [EEGNet](../../models/core_eegnet/model.py) | 在完整网络上替换或冻结指定层，两个网络共用 [训练函数](../../models/api.py) |
 | [check.py](check.py) | 按人配对，核对各折、种子、平均 BA 和交互量 |
 
-在项目环境内运行 `python -m unittest discover -s experiments/internal_ablations/tests` 即可测试实验清单、网络结构和重合项的复用。测试使用构造数据及仓库里的表格。
+在项目环境内运行 `python -m unittest discover -s experiments/internal_ablations/tests` 即可测试实验清单、网络结构和结果配对。测试使用构造数据及仓库里的表格。

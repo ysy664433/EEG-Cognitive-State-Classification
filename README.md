@@ -37,16 +37,16 @@ python -m uvicorn gui.app:app --host 127.0.0.1 --port 8000
 
 把空间卷积换成 64 个电极的等权平均，再训练网络，Shallow 的 BA 从 78.06% 降到 51.82%，EEGNet 从 75.61% 降到 51.97%。这组实验用第一轮的全部五折，比较同一批被试换用不同结构后的成绩。
 
-安装依赖后，在仓库根目录运行以下命令，先核对 31 项消融和 7 组联合对照，再重画[图 15](results/analysis/figures/15-internal.png)。无需下载脑电数据或模型权重。
+安装依赖后，在仓库根目录运行以下命令，先核对 31 项消融和 7 组联合对照，再重画[图 14](results/analysis/figures/14-internal.png)。无需下载脑电数据或模型权重。
 
 ```bash
 python -m experiments.internal_ablations check
-python experiments/plotting/15_internal.py
+python experiments/plotting/14_internal.py
 ```
 
-图片保存在 `experiments/plotting/outputs/combined/15-internal.png`。
+图片保存在 `experiments/plotting/outputs/combined/14-internal.png`。
 
-[三模型的 31 项改动和 7 组联合消融](results/analysis/internal.md) · [训练与绘图](experiments/internal_ablations/README.md) · [Shallow 三轮实验的固定权重与重训方法](experiments/README.md#shallow)
+[三模型的 31 项改动和 7 组联合消融](results/analysis/internal.md) · [训练与绘图](experiments/internal_ablations/README.md)
 
 另见[早期十模型实验](extended_experiments/README.md)，其分数不参与上表汇总。
 

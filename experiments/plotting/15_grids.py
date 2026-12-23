@@ -31,4 +31,4 @@ for i, row in enumerate(data.itertuples()):
 right.set(yticks=[], ylim=(len(data), 0), xlim=(-16, 7), xticks=[-15, -10, -5, 0, 5])
 right.set_title("交互量及 95% 区间（百分点）", pad=12)
 fig.suptitle("两项改动的联合消融   ·   第一轮五折", weight="bold")
-save(fig, "16-grids")
+save(fig, "15-grids")

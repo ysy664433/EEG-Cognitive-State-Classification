@@ -1,8 +1,8 @@
 # EEG 实验图解
 
-默认生成 15 张 PNG，包括 12 张组合图和 3 张单图。图 15–17 直接读取[第一轮五折的内部消融结果](../../results/analysis/internal.md)。图 14 单独使用 Shallow 三轮五折的结果，每完成一种模式，批量绘图会多生成一张。
+默认生成 15 张 PNG，包括 12 张组合图和 3 张单图。图 14–16 直接读取[第一轮五折的内部消融结果](../../results/analysis/internal.md)。
 
-下文中图 01–12 的文件链接指向[归档图片](archive/)，图 15–17 指向[结果目录](../../results/analysis/figures/)。重新生成的图片保存在本机的 `outputs/` 下。
+下文中图 01–12 的文件链接指向[归档图片](archive/)，图 14–16 指向[结果目录](../../results/analysis/figures/)。重新生成的图片保存在本机的 `outputs/` 下。
 
 ## 指标说明
 
@@ -86,21 +86,21 @@ Shallow 的平均 BA 比 EEGNet 高约 1.17 个百分点。逐人比较时，68 
 
 EEGNet 的权重文件最小，Shallow 的单试次 CPU 推理最快。Shallow 的推理耗时中位数约为 1.53 毫秒。评估在线演示的响应速度时，还要考虑信号采集、预处理和网络传输时间。
 
-### 15　三模型内部消融
+### 14　三模型内部消融
 
-[15-internal.png](../../results/analysis/figures/15-internal.png)
+[14-internal.png](../../results/analysis/figures/14-internal.png)
 
-三栏分别列出 Shallow、EEGNet 和 FBCSP + SVM 的内部改动，按 BA 分差从低到高排列。点在虚线左边代表改动后降分，横线为按人配对的 95% 描述区间。三栏都用第一轮五折的完整模型作基准。单独运行 `python experiments/plotting/15_internal.py --all` 还会给每个模型导出一张单图。
+三栏分别列出 Shallow、EEGNet 和 FBCSP + SVM 的内部改动，按 BA 分差从低到高排列。点在虚线左边代表改动后降分，横线为按人配对的 95% 描述区间。三栏都用第一轮五折的完整模型作基准。单独运行 `python experiments/plotting/14_internal.py --all` 还会给每个模型导出一张单图。
 
-### 16　两项改动的联合消融
+### 15　两项改动的联合消融
 
-[16-grids.png](../../results/analysis/figures/16-grids.png)
+[15-grids.png](../../results/analysis/figures/15-grids.png)
 
 左图每行从左到右列出完整模型、只改 A、只改 B、两处都改的 BA。右图展示两处一起改时，实际变化与单项变化之和相差多少。Shallow 同时冻结时间卷积和空间卷积时，比两项变化相加预计的成绩又低了 13.31 个百分点。
 
-### 17　空间信息的提取方式
+### 16　空间信息的提取方式
 
-[17-spatial.png](../../results/analysis/figures/17-spatial.png)
+[16-spatial.png](../../results/analysis/figures/16-spatial.png)
 
 左图比较电极平均、冻结空间卷积和训练空间卷积。前两组可训练参数一样多，保留多组随机空间权重时，两个网络都比电极平均得分高。右图保持送入 SVM 的特征数相同，在分频和宽带两种设置下分别比较 CSP 和随机投影。
 
@@ -139,7 +139,7 @@ python -m pip install -r requirements.txt
 
 依赖已安装时可跳过第二条命令。建议使用 Python 3.12，并确保系统装有微软雅黑。
 
-### 2. 生成基础图集与已有的结构消融图
+### 2. 生成默认图集
 
 ```bash
 python experiments/plotting/plot.py
@@ -162,9 +162,3 @@ python experiments/plotting/07_channels.py
 ```bash
 python experiments/plotting/plot.py --all
 ```
-
-## 14　ShallowFBCSPNet 内部结构
-
-先按[实验说明](../README.md#shallow)生成三轮结果。单独执行 `python experiments/plotting/14_shallow.py`，输出 `outputs/combined/14-shallow-fixed.png`。重训后加 `--mode retrain`，输出 `14-shallow-retrain.png`。只看第一轮 A1 至 A4 的重训成绩，可直接看[图 15 和编号对照](../../results/analysis/internal.md)。
-
-左图显示各变体和完整网络的逐人平均 BA。右图显示 109 人的配对差值分布，中线为中位数，菱形为均值。图 09 使用第一轮五折的输入对照，图 14 使用三轮五折的网络内部对照，两图各自计算基准。

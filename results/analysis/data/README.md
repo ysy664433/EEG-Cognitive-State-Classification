@@ -26,17 +26,17 @@
 
 ## 模型内部消融
 
-图 15–17 用第一轮的五折。每个模型的 `base` 是它自己的完整模型。`initial` 表示最先做的 25 项改动，`followup` 是为比较空间处理方式补做的 6 项。[图表与解读](../internal.md) · [运行说明](../../../experiments/internal_ablations/README.md)
+图 14–16 用第一轮的五折。每个模型的 `base` 是它自己的完整模型。`initial` 表示最先做的 25 项改动，`followup` 是为比较空间处理方式补做的 6 项。[图表与解读](../internal.md) · [运行说明](../../../experiments/internal_ablations/README.md)
 
 | 文件 | 含义 | 行数 |
 | --- | --- | ---: |
-| [summary.csv](internal/summary.csv) | 3 个基准和 31 个变体。图 15 的点为 delta，横线两端为 low 和 high。 | 34 |
+| [summary.csv](internal/summary.csv) | 3 个基准和 31 个变体。图 14 的点为 delta，横线两端为 low 和 high。 | 34 |
 | [subjects.csv](internal/subjects.csv) | 每人每项的成绩，同一人的各个种子已平均。 | 3,706 |
 | [by_fold.csv](internal/by_fold.csv) · [by_seed.csv](internal/by_seed.csv) | 分别按折和种子汇总。 | 170、86 |
 | [counts.csv](internal/counts.csv) | 逐人、逐折、逐种子的混淆矩阵。左手为 0，右手为 1。 | 9,374 |
-| [interactions.csv](internal/interactions.csv) · [interaction_folds.csv](internal/interaction_folds.csv) | 图 16 的四种条件及交互量。按人计算 both − a − b + base，再求平均。 | 7、35 |
-| [spatial_controls.csv](internal/spatial_controls.csv) | 图 17 控制可训练参数量或特征数后的配对分差。 | 4 |
-| [shallow_followup.csv](internal/shallow_followup.csv) · [eegnet_followup.csv](internal/eegnet_followup.csv) | Shallow 的 A2 减 A1，EEGNet 的去逐通道卷积减去逐点卷积。 | 各 1 |
+| [interactions.csv](internal/interactions.csv) · [interaction_folds.csv](internal/interaction_folds.csv) | 图 15 的四种条件及交互量。按人计算 both − a − b + base，再求平均。 | 7、35 |
+| [spatial_controls.csv](internal/spatial_controls.csv) | 图 16 控制可训练参数量或特征数后的配对分差。 | 4 |
+| [shallow_followup.csv](internal/shallow_followup.csv) · [eegnet_followup.csv](internal/eegnet_followup.csv) | Shallow 的 `relu_mean` 减 `no_log`，EEGNet 的去逐通道卷积减去逐点卷积。 | 各 1 |
 | [structure.csv](internal/structure.csv) | 每次运行的参数量、可训练参数量或 SVM 特征数。 | 430 |
 | [weights.csv](internal/weights.csv) | 35 个原模型和 395 个重训变体的配置与文件指纹。目录见运行说明。 | 430 |
 

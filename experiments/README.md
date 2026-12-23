@@ -8,14 +8,14 @@
 
 ## 三个主模型的内部消融
 
-[internal_ablations/](internal_ablations/README.md) 固定 0–3 秒的输入，改变网络层或特征提取方法，按第一轮五折重新训练。Shallow 和 EEGNet 各 11 项，FBCSP + SVM 9 项，其中 7 组实验同时比较两处改动。[查看图 15–17 和结果解读](../results/analysis/internal.md)
+[internal_ablations/](internal_ablations/README.md) 固定 0–3 秒的输入，改变网络层或特征提取方法，按第一轮五折重新训练。Shallow 和 EEGNet 各 11 项，FBCSP + SVM 9 项，其中 7 组实验同时比较两处改动。[查看图 14–16 和结果解读](../results/analysis/internal.md)
 
 ```bash
 python -m experiments.internal_ablations plan
 python -m experiments.internal_ablations check
 ```
 
-第一条列出模型数，第二条从逐人的混淆矩阵复算 BA 和配对分差。两条都无需下载权重。只看 Shallow 的固定权重干预，或需要三轮重训时，见下方 [Shallow](#shallow)。
+第一条列出模型数，第二条从逐人的混淆矩阵复算 BA 和配对分差。两条都无需下载权重。
 
 ## 单折实验
 
@@ -35,45 +35,6 @@ python -m experiments.internal_ablations check
 同一配置再次运行会覆盖之前的结果。`delta` 等于改变条件后的 BA 减去基线 BA。修改配置后，先重新生成结果，再绘图。
 
 查看[三轮主实验](../results/analysis/README.md)。[此前十模型实验](../extended_experiments/README.md)的主表汇总三轮五折。复算该表请使用[对应的训练和复核程序](../extended_experiments/rebuild/README.md)。
-
-## Shallow
-
-从仓库根目录运行。默认读取 `models/core_shallow/weights/` 的 15 折 × 3 种子，按训练时的通道顺序和标准化参数回放外层测试集。无需另下载补充权重。
-
-```bash
-python -m experiments.shallow_study.run
-python experiments/plotting/14_shallow.py
-```
-
-第一行汇总全部 45 份权重的测试结果，第二行生成图 14。每个变体均独立与完整网络 A0 配对。
-
-| 编号 | 结构变化 |
-|---|---|
-| A1 | 保留平方和平均池化，去掉对数 |
-| A2 | 用 ReLU 代替平方，保留平均池化，去掉对数 |
-| A3 | 用电极等权平均替代可学习的空间卷积，保留时间滤波 |
-| A4 | 训练时关闭 Dropout，仅重训模式可用 |
-
-固定权重时，后续层和批归一化统计保持不变。分数变化包含特征分布偏移的影响。要比较网络重新适应后的表现，可单独执行以下命令。
-
-```bash
-python -m experiments.shallow_study.run --mode retrain
-python experiments/plotting/14_shallow.py --mode retrain
-```
-
-重训复用原折的训练池、种子、入选参数和训练轮数，A0 直接读取原权重，A1～A4 从头训练，共 180 次拟合。各变体不重新选参，不保存新权重。固定权重与重训结果分开报告。
-
-第一轮的 [A0 至 A4 逐人结果](../results/analysis/internal.md)已包含在三模型内部消融中。如果只想补齐第二、三轮，使用下面的命令代替上面的重训命令。它沿用第一轮的分数，少做 60 次拟合，剩余 120 次。只在重训模式下可用。
-
-```bash
-python -m experiments.shallow_study.run --mode retrain --reuse-first
-python experiments/plotting/14_shallow.py --mode retrain
-```
-
-`scores.csv` 的 `source` 列用 `saved_r1` 标出沿用的第一轮，`current_run` 标出本次生成的记录。图 14 仍要求三轮数据齐全。
-
-结果位于 `shallow_study/outputs/<模式>/all-all/`。同一设置再次运行更新同名表格。scores.csv 记录逐折逐种子个人 BA，subjects.csv 先在每人内平均，summary.csv 对人等权汇总。差值为变体减 A0，单位为百分点。A2 与 A1 的差值可单独观察无对数时激活函数变化的影响。
-
 
 ## comparison
 

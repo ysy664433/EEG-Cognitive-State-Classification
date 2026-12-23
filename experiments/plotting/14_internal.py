@@ -24,4 +24,4 @@ def draw(ax, key):
     ax.set_title(f"{model}   |   第一轮基准 {d.base_ba.iloc[0]:.2%}", pad=14, fontsize=12)
 
 
-export("15-internal", ["shallow", "eegnet", "fbcsp_svm"], draw, cols=3, size=(5.95, 5.6))
+export("14-internal", ["shallow", "eegnet", "fbcsp_svm"], draw, cols=3, size=(5.95, 5.6))
